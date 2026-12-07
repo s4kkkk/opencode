@@ -25,4 +25,6 @@ export default {
   "quote.addWithoutComment": "Цитировать без комментария",
   "quote.tooLong": "Выделение слишком длинное",
   "quote.label": "Терминал",
+  "link.confirm": "Открыть ссылку из терминала?",
+  "link.open": "Открыть ссылку",
 }
