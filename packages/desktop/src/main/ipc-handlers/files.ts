@@ -16,6 +16,10 @@ export const fileHandlers = FileRpcs.toLayer(
       path.join(app.getPath("appData"), "opencode-desktop-custom", "session-workspaces"),
     )
 
+    yield* Effect.tryPromise(() => directories.prepare()).pipe(
+      Effect.catch((error) => Effect.logWarning("Could not prepare chat configuration", error)),
+    )
+
     return FileRpcs.of({
       FilesCreateSessionDirectory: ({ id }) => Effect.tryPromise(() => directories.create(id)).pipe(Effect.orDie),
       FilesRemoveSessionDirectory: ({ directory }) =>

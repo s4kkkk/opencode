@@ -113,7 +113,9 @@ export function createComposerControls(input: { model?: ModelSelection; sessionI
 
     return {
       agents: {
-        available: normalizeAgentList(data.location.agent.list({ directory: sdk().directory }) ?? []),
+        available: local.agent.projectless()
+          ? []
+          : normalizeAgentList(data.location.agent.list({ directory: sdk().directory }) ?? []),
         options: local.agent.list().map((agent) => agent.name),
         current: local.agent.current()?.name ?? "",
         visible: local.agent.visible(),

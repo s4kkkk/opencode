@@ -2,6 +2,8 @@ import { afterEach, expect, test } from "bun:test"
 import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import path from "node:path"
+import { Config } from "@opencode/schema/config"
+import { Schema } from "effect"
 import { SessionDirectories } from "./session-directories"
 
 const roots: string[] = []
@@ -60,4 +62,31 @@ test("removing a workspace does not follow symlinks to user files", async () => 
   await symlink(project, path.join(workspace, "linked-project"), process.platform === "win32" ? "junction" : "dir")
   await directories.remove(workspace)
   expect(await readFile(path.join(project, "important.txt"), "utf8")).toBe("user data")
+})
+
+test("existing and new chat directories inherit the restricted agent from their shared root", async () => {
+  const { root, directories } = await fixture()
+  const legacy = path.join(directories.root, first)
+  const project = path.join(root, "regular-project")
+  await mkdir(legacy, { recursive: true })
+  await mkdir(project)
+  await writeFile(path.join(legacy, "notes.txt"), "keep")
+
+  await directories.prepare()
+  await directories.create(second)
+
+  const config = Schema.decodeUnknownSync(Config.Info)(
+    await Bun.file(path.join(directories.root, "opencode.json")).json(),
+  )
+
+  const agent = config.agents?.["opencode-desktop-chat"]
+
+  expect(config.default_agent).toBe("opencode-desktop-chat")
+  expect(agent?.permissions).toEqual([
+    { action: "*", resource: "*", effect: "deny" },
+    { action: "websearch", resource: "*", effect: "allow" },
+  ])
+  expect(agent?.system?.trim()).toBeTruthy()
+  expect(await readFile(path.join(legacy, "notes.txt"), "utf8")).toBe("keep")
+  expect(await Bun.file(path.join(project, "opencode.json")).exists()).toBe(false)
 })

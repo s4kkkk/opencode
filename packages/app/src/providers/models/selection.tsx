@@ -3,6 +3,8 @@ import { base64Encode } from "@opencode/util/encode"
 import { useParams } from "@solidjs/router"
 import { batch, createEffect, createMemo, createRoot, createSignal, onCleanup, untrack } from "solid-js"
 import { Predicate, Schema, SchemaGetter } from "effect"
+import { isSessionDirectory, PROJECTLESS_AGENT } from "@/new-session/projectless"
+import { useServers } from "@/runtime/server/registry"
 import { useModels } from "@/providers/models/models"
 import { useSettings } from "@/settings/model"
 import { useProviders } from "@/providers/catalog/providers"
@@ -320,11 +322,18 @@ export const { use: useLocal, provider: LocalProvider } = createSimpleContext({
     const settings = useSettings()
     const configuredModel = useConfiguredModel()
 
+    const servers = useServers()
+
+    const projectless = createMemo(
+      () =>
+        !!platform.createSessionDirectory && servers.current(serverSDK.server) && isSessionDirectory(sdk().directory),
+    )
+
     const id = createMemo(() => params.id || undefined)
 
     const list = createMemo(() =>
       normalizeAgentList(data.location.agent.list({ directory: sdk().directory }) ?? []).filter(
-        (item) => item.mode !== "subagent" && !item.hidden,
+        (item) => item.mode !== "subagent" && !item.hidden && (!projectless() || item.name === PROJECTLESS_AGENT),
       ),
     )
 
@@ -341,7 +350,10 @@ export const { use: useLocal, provider: LocalProvider } = createSimpleContext({
       )
     })
 
-    const agentsVisible = createMemo(() => settings.visibility.customAgents() || hasCustomAgent(list()))
+    const agentsVisible = createMemo(
+      () => !projectless() && (settings.visibility.customAgents() || hasCustomAgent(list())),
+    )
+
     const connected = createMemo(() => new Set(providers.connected().map((item) => item.id)))
 
     // The location object is rebuilt whenever its info loads, so key on the folder: reopening the same workspace
@@ -430,11 +442,16 @@ export const { use: useLocal, provider: LocalProvider } = createSimpleContext({
 
     const agent = {
       list,
+      projectless,
       visible: agentsVisible,
       current() {
+        if (projectless()) return list()[0]
+
         return pickAgent(scope()?.agent ?? durable()?.agent ?? (agentsVisible() ? list()[0]?.name : "build"))
       },
       set(name: string | undefined) {
+        if (projectless()) return
+
         const item = pickAgent(name)
 
         if (!item) return
@@ -467,15 +484,15 @@ export const { use: useLocal, provider: LocalProvider } = createSimpleContext({
       },
     }
 
+    // A previous agent can still own the saved model of an older chat.
+    const modelAgent = () => (projectless() ? durable()?.agent : agent.current()?.name)
+
     // The chosen model, kept even when the catalog no longer offers it.
     const key = createMemo<ModelKey | undefined>(() => {
       if (!configuredModel.ready()) return
 
       // Catalog availability must not replace a user's choice with a default on the next submission.
-      return (
-        selectChosenModel(scope(), durable(), agent.current()?.name) ??
-        firstModel(() => agent.current()?.model, fallback)
-      )
+      return selectChosenModel(scope(), durable(), modelAgent()) ?? firstModel(() => agent.current()?.model, fallback)
     })
 
     const current = createMemo(() => {
@@ -697,7 +714,7 @@ export const { use: useLocal, provider: LocalProvider } = createSimpleContext({
 
           return resolveModelVariant({
             variants: Object.keys(model?.variants ?? {}),
-            selected: same ? selectVariant(scope(), durable(), agent.current()?.name, validModel) : INHERIT_VARIANT,
+            selected: same ? selectVariant(scope(), durable(), modelAgent(), validModel) : INHERIT_VARIANT,
             configured: configured(model),
             preferred: model ? models.variant.get({ providerID: model.provider.id, modelID: model.id }) : undefined,
           })
