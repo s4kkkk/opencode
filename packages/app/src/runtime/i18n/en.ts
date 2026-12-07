@@ -848,6 +848,10 @@ export const dict = {
   "sidebar.project.delete.title": "Delete project",
   "sidebar.project.delete.confirm":
     "All sessions of “{{name}}”, including archived sessions and forks, will be permanently deleted. Files on disk will be kept. Open its directory manually to add the project again.",
+  "sidebar.bulk.close": "Close selected ({{count}})",
+  "sidebar.bulk.delete": "Delete selected ({{count}})",
+  "sidebar.bulk.sessions.confirm": "Delete the selected sessions ({{count}})?",
+  "sidebar.bulk.projects.confirm": "Delete the selected projects ({{count}}) and all their sessions, including archived sessions? Files on disk will be kept.",
   "sidebar.browser.projects": "Projects",
   "sidebar.browser.chats": "Chats",
   "session.new.noProject": "No project",

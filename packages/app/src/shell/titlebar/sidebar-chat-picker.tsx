@@ -227,7 +227,160 @@ export function SidebarChatPicker() {
     return groups
   })
 
-  const standalone = createMemo(() => rows().filter((row) => !row.project))
+  const rowsByKey = createMemo(() => new Map(rows().map((row) => [row.key, row])))
+
+  const standalone = createMemo(() =>
+    rows()
+      .filter((row) => !row.project)
+      .map((row) => row.key),
+  )
+
+  const [selection, setSelection] = createSignal<{
+    kind: "project" | "session"
+    keys: string[]
+    anchor: string
+    engaged: boolean
+  }>()
+
+  const select = (kind: "project" | "session", key: string, event: MouseEvent) => {
+    if (!event.ctrlKey && !event.metaKey && !event.shiftKey) {
+      setSelection({ kind, keys: [key], anchor: key, engaged: false })
+
+      return false
+    }
+
+    event.preventDefault()
+    event.stopPropagation()
+    const current = selection()?.kind === kind ? selection() : undefined
+
+    const order =
+      kind === "project"
+        ? projects().map((item) => item.key)
+        : [
+            ...projects().flatMap((project) =>
+              state().expandedProjects.includes(project.key)
+                ? (grouped().get(project.key) ?? []).map((row) => row.key)
+                : [],
+            ),
+            ...standalone(),
+          ]
+
+    const anchor = current?.anchor ?? key
+    const start = order.indexOf(anchor)
+    const end = order.indexOf(key)
+    const range = start >= 0 && end >= 0 ? order.slice(Math.min(start, end), Math.max(start, end) + 1) : [key]
+
+    const keys = event.shiftKey
+      ? range
+      : current?.keys.includes(key)
+        ? current.keys.filter((item) => item !== key)
+        : [...(current?.keys ?? []), key]
+
+    setSelection(keys.length ? { kind, keys, anchor: event.shiftKey ? anchor : key, engaged: true } : undefined)
+
+    return true
+  }
+
+  const selected = (kind: "project" | "session", key: string) =>
+    selection()?.kind === kind && selection()?.engaged && (selection()?.keys.includes(key) ?? false)
+
+  const bulkDelete = (kind: "project" | "session") => {
+    const keys = selection()?.kind === kind ? (selection()?.keys ?? []) : []
+    const chosenProjects = projects().filter((project) => keys.includes(project.key))
+    const chosenRows = rows().filter((row) => keys.includes(row.key))
+    dialog.show(() => {
+      const [busy, setBusy] = createSignal(false)
+
+      return (
+        <Dialog fit preventBackdropDismiss={busy()}>
+          <DialogHeader hideClose>
+            <DialogTitleGroup
+              title={language.t("common.delete")}
+              description={language.t(
+                kind === "project" ? "sidebar.bulk.projects.confirm" : "sidebar.bulk.sessions.confirm",
+                { count: keys.length },
+              )}
+            />
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="ghost" disabled={busy()} onClick={() => dialog.close()}>
+              {language.t("common.cancel")}
+            </Button>
+            <Button
+              variant="danger"
+              disabled={busy()}
+              onClick={async () => {
+                setBusy(true)
+
+                try {
+                  for (const project of chosenProjects) {
+                    const ids = await removeProjectSessions({
+                      project: project.project,
+                      list: (query) => project.ctx.sdk.api.session.list(query),
+                      remove: async (id) => {
+                        await project.ctx.data.session.remove(id)
+                      },
+                    })
+
+                    notifySessionTabsRemoved({
+                      server: project.server,
+                      directory: project.project.worktree,
+                      sessionIDs: ids,
+                    })
+                    project.ctx.projects.forget(project.project)
+                  }
+
+                  for (const row of chosenRows) {
+                    const item = row.item
+                    const ids = sessionTreeIDs(item.ctx.data.session.list(), item.session.id)
+                    await item.ctx.data.session.remove(item.session.id)
+                    notifySessionTabsRemoved({
+                      server: item.server,
+                      directory: item.session.location.directory,
+                      sessionIDs: ids,
+                    })
+                  }
+
+                  setSelection(undefined)
+                  dialog.close()
+                } catch (cause) {
+                  showToast({
+                    title: language.t("session.delete.failed.title"),
+                    description: errorMessage(cause, language.t("session.delete.failed.title")),
+                  })
+                } finally {
+                  dispatch({ type: "refresh.requested" })
+                  setBusy(false)
+                }
+              }}
+            >
+              {language.t("common.delete")}
+            </Button>
+          </DialogFooter>
+        </Dialog>
+      )
+    })
+  }
+
+  const bulkClose = (kind: "project" | "session") => {
+    const keys = selection()?.kind === kind ? (selection()?.keys ?? []) : []
+
+    if (kind === "project")
+      projects()
+        .filter((project) => keys.includes(project.key))
+        .forEach((project) => project.ctx.projects.hide(project.project))
+    else
+      for (const row of rows().filter((row) => keys.includes(row.key))) {
+        const index = tabs.store.findIndex(
+          (entry) =>
+            entry.type === "session" && entry.server === row.item.server && entry.sessionId === row.item.session.id,
+        )
+
+        if (index !== -1) tabs.closeTab(index)
+      }
+
+    setSelection(undefined)
+  }
 
   const active = (row: SidebarRow) => {
     const current = route()
@@ -239,6 +392,30 @@ export function SidebarChatPicker() {
     row.item.ctx.data.session.remember(row.item.session)
     tabs.select(tabs.addSessionTab({ server: row.item.server, sessionId: row.item.session.id }))
   }
+
+  onCleanup(
+    tabs.setRemovedSessionSuccessor(({ server, directory, sessionIDs }) => {
+      const projectless = isSessionDirectory(directory)
+      const listedProjects = new Set(projects().map((project) => project.key))
+
+      const next = tabs.store.findLast((tab) => {
+        if (tab.type !== "session" || tab.server !== server || sessionIDs.includes(tab.sessionId)) return false
+
+        const row = rowsByKey().get(`${server}\0${tab.sessionId}`)
+
+        if (!row) return false
+
+        if (projectless) return !row.project
+
+        return !row.project || listedProjects.has(row.project)
+      })
+
+      if (next) tabs.select(next)
+      else tabs.toggleHome({ home: false })
+
+      return true
+    }),
+  )
 
   const deleteSession = (item: ChatChoice) =>
     dialog.show(() => (
@@ -337,38 +514,70 @@ export function SidebarChatPicker() {
       )
     })
 
-  const renderRow = (row: SidebarRow) => {
-    const tab = { type: "session" as const, server: row.item.server, sessionId: row.item.session.id }
+  const renderRow = (key: string) => {
+    const initial = rowsByKey().get(key)!
+
+    const row = () => rowsByKey().get(key) ?? initial
+    const tab = { type: "session" as const, server: initial.item.server, sessionId: initial.item.session.id }
+    const groupSelected = () => selected("session", key) && (selection()?.keys.length ?? 0) > 1
 
     return (
-      <TabNavItem
-        href={tabHref(tab)}
-        server={row.item.server}
-        session={row.item.session}
-        preparing={false}
-        unread={false}
-        attention={false}
-        loading={false}
-        hideAvatar
-        hideClose
-        active={active(row)}
-        orientation="vertical"
-        onNavigate={() => open(row)}
-        onClose={() => {
-          const index = tabs.store.findIndex(
-            (entry) => entry.type === "session" && entry.server === tab.server && entry.sessionId === tab.sessionId,
-          )
-
-          if (index !== -1) tabs.closeTab(index)
+      <div
+        data-sidebar-choice
+        class="[&_[data-titlebar-tab-link]:focus-visible]:!outline-none"
+        classList={{
+          "[&_[data-titlebar-tab]]:![background:var(--v2-overlay-simple-overlay-hover)]": !!selected("session", key),
         }}
-        onDelete={() => deleteSession(row.item)}
-      />
+      >
+        <TabNavItem
+          onActivate={(event) => select("session", key, event)}
+          menuItems={
+            groupSelected()
+              ? () => (
+                  <>
+                    <Menu.Item onSelect={() => bulkClose("session")}>
+                      {language.t("sidebar.bulk.close", { count: selection()?.keys.length ?? 0 })}
+                    </Menu.Item>
+                    <Menu.Item onSelect={() => bulkDelete("session")}>
+                      {language.t("sidebar.bulk.delete", { count: selection()?.keys.length ?? 0 })}…
+                    </Menu.Item>
+                  </>
+                )
+              : undefined
+          }
+          href={tabHref(tab)}
+          server={tab.server}
+          session={row().item.session}
+          preparing={false}
+          unread={false}
+          attention={false}
+          loading={false}
+          hideAvatar
+          hideClose
+          active={active(row())}
+          orientation="vertical"
+          onNavigate={() => open(row())}
+          onClose={() => {
+            const index = tabs.store.findIndex(
+              (entry) => entry.type === "session" && entry.server === tab.server && entry.sessionId === tab.sessionId,
+            )
+
+            if (index !== -1) tabs.closeTab(index)
+          }}
+          onDelete={() => deleteSession(row().item)}
+        />
+      </div>
     )
   }
 
   return (
     <div
       ref={scrollRoot}
+      onPointerDown={(event) => {
+        if (!(event.target instanceof Element) || !scrollRoot.contains(event.target)) return
+
+        if (!event.target.closest("[data-sidebar-choice]")) setSelection(undefined)
+      }}
       onContextMenu={(event) => {
         if (event.target instanceof Element && event.target.closest("input, textarea, [contenteditable=true]")) return
 
@@ -382,7 +591,7 @@ export function SidebarChatPicker() {
           <section class="mb-1">
             <button
               type="button"
-              class="mb-1 flex h-8 items-center gap-1.5 rounded px-2 text-v2-text-text-muted hover:text-v2-text-text-base"
+              class="mb-1 flex h-8 items-center gap-1.5 rounded px-2 text-v2-text-text-muted hover:text-v2-text-text-base focus-visible:!outline-none focus-visible:text-v2-text-text-base"
               aria-expanded={state()[section]}
               onClick={() => dispatch({ type: "section.toggled", section })}
             >
@@ -416,9 +625,16 @@ export function SidebarChatPicker() {
                       <Menu.Context.Trigger
                         as="button"
                         type="button"
-                        class="flex h-8 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-start hover:bg-v2-overlay-simple-overlay-hover"
+                        data-sidebar-choice
+                        class="focus-visible:!outline-none focus-visible:bg-v2-overlay-simple-overlay-hover flex h-8 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-start hover:bg-v2-overlay-simple-overlay-hover"
                         aria-expanded={state().expandedProjects.includes(project.key)}
-                        onClick={() => dispatch({ type: "project.toggled", project: project.key })}
+                        classList={{
+                          "bg-v2-overlay-simple-overlay-hover": !!selected("project", project.key),
+                        }}
+                        onClick={(event) => {
+                          if (!select("project", project.key, event))
+                            dispatch({ type: "project.toggled", project: project.key })
+                        }}
                       >
                         <Icon name="folder" class="shrink-0" />
                         <span class="min-w-0 flex-1 truncate">{project.label}</span>
@@ -429,6 +645,15 @@ export function SidebarChatPicker() {
                       </Menu.Context.Trigger>
                       <Menu.Context.Portal>
                         <Menu.Context.Content>
+                          <Show when={selected("project", project.key) && (selection()?.keys.length ?? 0) > 1}>
+                            <Menu.Item onSelect={() => bulkClose("project")}>
+                              {language.t("sidebar.bulk.close", { count: selection()?.keys.length ?? 0 })}
+                            </Menu.Item>
+                            <Menu.Item onSelect={() => bulkDelete("project")}>
+                              {language.t("sidebar.bulk.delete", { count: selection()?.keys.length ?? 0 })}…
+                            </Menu.Item>
+                            <Menu.Separator />
+                          </Show>
                           <Menu.Item
                             onSelect={() =>
                               tabs.newDraft({ server: project.server, directory: project.project.worktree })
@@ -453,7 +678,7 @@ export function SidebarChatPicker() {
                       <Show when={state().expandedProjects.includes(project.key)}>
                         <div class="ms-4">
                           <For
-                            each={grouped().get(project.key) ?? []}
+                            each={(grouped().get(project.key) ?? []).map((row) => row.key)}
                             fallback={
                               !sessions.loading && (
                                 <div class="px-3 py-1 text-v2-text-text-faint">{language.t("palette.empty")}</div>

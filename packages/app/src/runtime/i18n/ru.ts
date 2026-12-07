@@ -378,6 +378,10 @@ export const dict = {
   "sidebar.project.delete.title": "Удалить проект",
   "sidebar.project.delete.confirm":
     "Все сессии проекта «{{name}}», включая архивные и ответвления, будут удалены безвозвратно. Файлы на диске останутся. Для повторного добавления проекта выберите его каталог вручную.",
+  "sidebar.bulk.close": "Закрыть выбранные ({{count}})",
+  "sidebar.bulk.delete": "Удалить выбранные ({{count}})",
+  "sidebar.bulk.sessions.confirm": "Удалить выбранные сессии ({{count}})?",
+  "sidebar.bulk.projects.confirm": "Удалить выбранные проекты ({{count}}) и все их сессии, включая архивные? Файлы на диске останутся.",
   "sidebar.browser.projects": "Проекты",
   "sidebar.browser.chats": "Чаты",
   "session.new.project.search": "Поиск проектов",
