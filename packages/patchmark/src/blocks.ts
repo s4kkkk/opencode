@@ -188,6 +188,7 @@ function isMaybeSpecial(c: number, ext: boolean): boolean {
       return true
     case 0x7c: // |
     case 0x3a: // :
+    case 0x5c: // backslash
     case 0x24: // $
       return ext
     default:
@@ -489,7 +490,8 @@ export class BlockParser {
       case "table":
         return this.blank ? 1 : 0
       case "math_block": {
-        if (container.mathLines > 0 && ln.slice(this.offset) === container.mathDelimiter) {
+        const delimiter = container.mathDelimiter === "\\[" ? "\\]" : container.mathDelimiter
+        if (container.mathLines > 0 && ln.slice(this.offset) === delimiter) {
           container.mathClosed = true
           this.finalize(container, this.lineNumber)
           return 2
@@ -771,12 +773,17 @@ export class BlockParser {
         return 0
       }
       case 9: {
-        // OpenCode display math: `$$` or `$` alone on a line, closed by the same delimiter alone on a line
-        if (!this.options.math || this.indent !== 0 || this.tip.type === "paragraph" || container.type === "paragraph") {
+        // OpenCode display math fences: `$$` or `$` or backslash brackets alone on their lines
+        if (
+          !this.options.math ||
+          this.indent !== 0 ||
+          this.tip.type === "paragraph" ||
+          container.type === "paragraph"
+        ) {
           return 0
         }
         const rest = this.currentLine.slice(this.nextNonspace)
-        if ((rest === "$$" || rest === "$") && !this.disallowMath.has(this.lineNumber)) {
+        if ((rest === "$$" || rest === "$" || rest === "\\[") && !this.disallowMath.has(this.lineNumber)) {
           this.closeUnmatchedBlocks()
           const b = this.addChild("math_block", this.nextNonspace)
           b.mathDelimiter = rest

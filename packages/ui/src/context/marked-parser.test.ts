@@ -31,6 +31,20 @@ test("renders inline and block math", async () => {
   expect(await parser.parse("$$\nx^2\n$$\n")).toContain('<span class="katex-display">')
 })
 
+test.each(["\\[e^{i\\pi}+1=0\\]", "\\[\ne^{i\\pi}+1=0\n\\]\n", "Identity: \\[e^{i\\pi}+1=0\\] in context."])(
+  "renders LaTeX display delimiters: %s",
+  async (text) => {
+    const html = await parser.parse(text)
+    expect(html).toContain('<span class="katex-display">')
+    expect(html).toContain('<annotation encoding="application/x-tex">e^{i\\pi}+1=0</annotation>')
+  },
+)
+
+test("keeps literal bracket delimiters inside code and when escaped", async () => {
+  expect(await parser.parse("`\\[x\\]` and \\\\[y\\\\]")).not.toContain("katex")
+  expect(await parser.parse("\\[\nx^2\n\ntext")).not.toContain("katex")
+})
+
 test.each([
   "Energy is $E = mc^2$.",
   "因此 $x^2$ 是正数",
@@ -158,6 +172,7 @@ test.each([
   "> ```ts\n> const nested = true\n> ```",
   "- item\n\n      nested code",
   "foo\n```",
+  "\\[x^2\\]",
   "\\(x^2\\)",
   "$$\nx^2\n$$\n",
   "Energy is $E = mc^2$.",

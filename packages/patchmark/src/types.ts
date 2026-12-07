@@ -1,4 +1,4 @@
-export type MathDelimiter = "dollar" | "double-dollar" | "paren"
+export type MathDelimiter = "dollar" | "double-dollar" | "paren" | "bracket"
 
 export type InlineNode =
   | { type: "text"; text: string }
@@ -50,7 +50,7 @@ export type BlockKind =
   | {
       type: "math"
       source: string
-      delimiter: "double-dollar" | "dollar"
+      delimiter: "double-dollar" | "dollar" | "bracket"
       complete: boolean
     }
   | {

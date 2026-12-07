@@ -95,6 +95,7 @@ const reMainGfmMath = /[^\n`[\]\\!<&*_'"~$]+/y
 const reInlineDollarMath =
   /\$\$(?!\$)((?:\\.|[^\\\n])*?(?:\\.|[^\\\n$]))\$\$|\$(?=[^\s$])((?:\\.|[^\\\n$])*?(?:\\\S|[^\s\\$]))\$(?!\w)/y
 const reInlineParenMath = /\\\(((?:\\.|[^\\\n])*?)\\\)/y
+const reInlineBracketMath = /\\\[((?:\\(?![\[\]])[^\n]|[^\\\n])*?)\\\]/y
 
 type NodeType =
   | "text"
@@ -319,12 +320,14 @@ class InlineParser {
   parseBackslash(block: INode): boolean {
     const subj = this.subject
     if (this.math) {
-      reInlineParenMath.lastIndex = this.pos
-      const m = reInlineParenMath.exec(subj)
+      const display = subj[this.pos + 1] === "["
+      const regex = display ? reInlineBracketMath : reInlineParenMath
+      regex.lastIndex = this.pos
+      const m = regex.exec(subj)
       if (m) {
         const node = new INode("math", m[1]!.trim())
-        node.delimiter = "paren"
-        node.display = false
+        node.delimiter = display ? "bracket" : "paren"
+        node.display = display
         block.appendChild(node)
         this.pos += m[0].length
         return true

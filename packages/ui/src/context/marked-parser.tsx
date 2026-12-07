@@ -53,6 +53,10 @@ const inlineDollarMathRegex =
 
 const inlineParenMathRegex = /^\\\(((?:\\.|[^\\\n])*?)\\\)/
 
+const inlineBracketMathRegex = /^\\\[((?:\\(?!\[|\])[^\n]|[^\\\n])*?)\\\]/
+
+const blockBracketMathRegex = /^ {0,3}\\\[((?:\\(?!\[|\])[^]|[^\\])*?)\\\][ \t]*(?:\n|$)/
+
 const blockMathRegex = /^(\${1,2})\n((?:\\[^]|[^\\])+?)\n\1(?:\n|$)/
 
 const mathFenceLanguages = new Set(["latex", "math"])
@@ -107,25 +111,26 @@ function mathExtension(render: (token: Tokens.Generic) => string): MarkedExtensi
         renderer: render,
       },
       {
-        name: "inlineParenKatex",
+        name: "inlineBackslashKatex",
         level: "inline",
         start(src) {
-          const index = src.indexOf("\\(")
+          const index = src.search(/\\(?:\(|\[)/)
 
           if (index === -1) return
 
           return index
         },
         tokenizer(src) {
-          const match = src.match(inlineParenMathRegex)
+          const displayMode = src[1] === "["
+          const match = src.match(displayMode ? inlineBracketMathRegex : inlineParenMathRegex)
 
           if (!match) return
 
           return {
-            type: "inlineParenKatex",
+            type: "inlineBackslashKatex",
             raw: match[0],
             text: match[1].trim(),
-            displayMode: false,
+            displayMode,
           }
         },
         renderer: render,
@@ -134,6 +139,10 @@ function mathExtension(render: (token: Tokens.Generic) => string): MarkedExtensi
         name: "blockKatex",
         level: "block",
         tokenizer(src) {
+          const bracket = src.match(blockBracketMathRegex)
+
+          if (bracket) return { type: "blockKatex", raw: bracket[0], text: bracket[1].trim(), displayMode: true }
+
           const match = src.match(blockMathRegex)
 
           if (!match) return

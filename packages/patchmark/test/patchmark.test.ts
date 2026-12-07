@@ -139,6 +139,19 @@ describe("patchmark streaming parser", () => {
     })
   })
 
+  test("keeps a backslash-bracket display formula together while streaming", () => {
+    const stream = createMarkdownStream()
+    const first = stream.append("\\[\n\\begin{aligned}\na &= b \\\\\n\n")
+
+    expect(first.blocks).toHaveLength(1)
+    expect(first.blocks[0]!.kind).toMatchObject({ type: "math", delimiter: "bracket", complete: false })
+
+    const last = stream.append("c &= d\n\\end{aligned}\n\\]\n")
+
+    expect(last.blocks).toHaveLength(1)
+    expect(last.blocks[0]!.kind).toMatchObject({ type: "math", delimiter: "bracket", complete: true })
+  })
+
   test("streams GFM pipe tables row-by-row once the separator line arrives", () => {
     const stream = createMarkdownStream()
     const f1 = stream.append("| Col A | Col B |\n")
