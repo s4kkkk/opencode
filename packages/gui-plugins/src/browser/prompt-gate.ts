@@ -1,4 +1,26 @@
 import type { SessionRef } from "@opencode/plugin/gui"
+import { isSessionDirectory } from "../projectless"
+
+export function searchOnly(session: SessionRef) {
+  return session.server.local && !!session.location && isSessionDirectory(session.location.directory)
+}
+
+export async function revokeChatBrowserGrant(session: SessionRef, signal: AbortSignal) {
+  const info = await session.server.client.session.get({ sessionID: session.id }, { signal })
+  const permissions = info.permissions ?? []
+
+  const retained = permissions.filter(
+    (rule) =>
+      rule.effect !== "allow" ||
+      !(
+        (rule.action === "browser" && rule.resource === "*") ||
+        (rule.action === "skill" && rule.resource === "browser")
+      ),
+  )
+
+  if (retained.length !== permissions.length)
+    await session.server.client.session.update({ sessionID: session.id, permissions: retained }, { signal })
+}
 
 /**
  * Whether a prompt to the session could gain anything by waiting for this desktop to attach to it. It could not when
@@ -7,7 +29,13 @@ import type { SessionRef } from "@opencode/plugin/gui"
  * time, so the prompt goes at once.
  */
 export function attachable(session: SessionRef, online: boolean) {
-  return session.server.connected && session.server.compatible && session.location !== undefined && (online || session.server.local)
+  return (
+    !searchOnly(session) &&
+    session.server.connected &&
+    session.server.compatible &&
+    session.location !== undefined &&
+    (online || session.server.local)
+  )
 }
 
 /**

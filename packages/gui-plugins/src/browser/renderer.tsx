@@ -32,7 +32,7 @@ import {
 import { PageIcon } from "./page-icon"
 import { savedTab, tabIcon, tabTitle } from "./saved-tabs"
 import { artifactLink, artifactWebURL } from "./artifact-link"
-import { attachable } from "./prompt-gate"
+import { attachable, revokeChatBrowserGrant, searchOnly } from "./prompt-gate"
 import { remotePath, workspacePrefix } from "./remote-address"
 import { viewportToolbarAvailable } from "./viewport-toolbar-machine"
 import barStyles from "./bar.css?inline"
@@ -183,6 +183,8 @@ const setup: Plugin.Setup<typeof definition> = (ctx) => {
   // reached the server. A draft's session is created by the send itself, so the send waits here for the attachment.
   ctx.add(BuiltinPromptGate, {
     ready(input) {
+      if (searchOnly(input.session)) return revokeChatBrowserGrant(input.session, input.signal)
+
       // A prompt that cannot gain from an attachment waits for nothing, not even for the model's chunk.
       if (!attachable(input.session, navigator.onLine)) return
       dispatchModel({ type: "load.requested" })

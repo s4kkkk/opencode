@@ -2,7 +2,7 @@ import { FileVerificationError } from "./file-verification"
 import { builtinContext } from "@opencode/plugin/gui/builtin"
 import { FileSource } from "../file/contract"
 import { ACTIVATION_DELAY_MS } from "./activation-delay"
-import { attachable, attachesUnopened, unheld } from "./prompt-gate"
+import { attachable, attachesUnopened, searchOnly, unheld } from "./prompt-gate"
 import { batch, createRoot, createSignal, getOwner, onCleanup, untrack } from "solid-js"
 import { createStore, reconcile, unwrap } from "solid-js/store"
 import { makeEventListener } from "@solid-primitives/event-listener"
@@ -605,6 +605,7 @@ export function createModel(ctx: SetupContext<typeof definition>) {
   )
 
   const attach = (ref: SessionRef) => {
+    if (!ref.location || searchOnly(ref)) return
     const sessionKey = ref.key
 
     if (drives.has(sessionKey)) return
@@ -700,7 +701,7 @@ export function createModel(ctx: SetupContext<typeof definition>) {
     if (!view?.id) return
     const ref = sessions.list().find((item) => item.key === view.key)
 
-    return ref?.server.compatible ? ref : undefined
+    return ref?.server.compatible && ref.location && !searchOnly(ref) ? ref : undefined
   }, attach)
 
   onCleanup(() => {
