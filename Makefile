@@ -2,14 +2,16 @@
 
 OPENCODE ?= opencode
 
-.PHONY: help desktop-dev desktop-system
+.PHONY: help desktop-dev desktop-system archlinux-pkg archlinux-pkg-install
 
 help:
 	@printf '%s\n' \
 	  'make desktop-dev     Build/watch the GUI and run with the source harness.' \
 	  'make desktop-system  Build/watch the GUI and use the installed OpenCode service.' \
+	  'make archlinux-pkg   Build the custom Arch package from this checkout.' \
+	  'make archlinux-pkg-install  Build and install the custom Arch package.' \
 	  'Override the installed CLI with OPENCODE=/absolute/path/to/opencode.' \
-	  'Run bun install --frozen-lockfile once before either target.'
+	  'For desktop-dev/system, first run bun install --frozen-lockfile.'
 
 # electron-vite builds the desktop and watches the renderer during development.
 desktop-dev:
@@ -40,3 +42,9 @@ desktop-system:
 	  OPENCODE_DESKTOP_ISOLATED_SERVER=0 \
 	  OPENCODE_DESKTOP_USER_DATA="$(CURDIR)/.cache/desktop-system" \
 	  bunx electron-vite dev
+
+archlinux-pkg:
+	cd archlinux_build && makepkg --syncdeps --force
+
+archlinux-pkg-install:
+	cd archlinux_build && makepkg --syncdeps --force --install

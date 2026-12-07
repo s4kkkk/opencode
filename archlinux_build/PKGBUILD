@@ -1,0 +1,90 @@
+# Maintainer: s4kkkk
+# Local-only recipe: build the adjacent checkout, including uncommitted changes.
+pkgname=opencode-desktop-custom
+pkgver=2.4.5
+pkgrel=1
+pkgdesc='OpenCode desktop with custom GUI changes and the system harness'
+arch=('x86_64')
+url='https://github.com/s4kkkk/opencode'
+license=('MIT')
+depends=('electron44' 'gcc-libs' 'glibc' 'opencode=2.4.5' 'sh')
+makedepends=('bun' 'git' 'nodejs' 'rsync')
+provides=("opencode-desktop=$pkgver")
+conflicts=('opencode-desktop')
+options=('!debug' '!strip')
+source=('opencode-desktop-custom.sh' 'ai.opencode.desktop.desktop')
+sha256sums=('082c72496bced1c6ab45a9acf3d64a4888ef93c5ae39e17a24c54454fd5cafad'
+            '6fc92a8f0f8b7ea44090d034dee625d70c17a3d32a08ec2850a0cb22b22c90e0')
+
+prepare() {
+  # Patch an isolated copy so packaging never changes the development checkout.
+  # Recreate it on every build; rsync includes edits that have not been committed.
+  rm -rf "$srcdir/opencode"
+  mkdir -p "$srcdir/opencode"
+  rsync -a --exclude=.git --exclude=node_modules --exclude=archlinux_build \
+    --exclude=.cache --exclude=.turbo --exclude=out --exclude=dist \
+    --exclude=ts-dist --exclude=target --exclude='*.tsbuildinfo' \
+    --exclude='/packages/desktop/resources/opencode-cli*' \
+    --exclude='/packages/desktop/resources/icons' \
+    --exclude='/packages/desktop/resources/*.metainfo.xml' \
+    --exclude='.env*' --exclude=logs \
+    "$startdir/../" "$srcdir/opencode/"
+
+  cd "$srcdir/opencode"
+  bun install --frozen-lockfile --ignore-scripts
+
+  # System Electron's resourcesPath points to /usr/lib/electron44.
+  local file
+  while IFS= read -r -d '' file; do
+    sed -i 's|process\.resourcesPath|"/usr/lib/opencode-desktop-custom"|g' "$file"
+  done < <(grep -rlZ 'process\.resourcesPath' packages/desktop/src/main)
+}
+
+build() {
+  cd "$srcdir/opencode/packages/desktop"
+  export OPENCODE_CHANNEL=prod
+  export OPENCODE_VERSION="$pkgver"
+  export OPENCODE_TARGET=linux-x64
+
+  # Supply the installed CLI only for electron-builder's resource validation.
+  # The final package contains a symlink, never a copy of the harness.
+  bun script/copy-icons.ts prod
+  bun script/copy-metainfo.ts prod
+  install -m755 /usr/bin/opencode resources/opencode-cli
+  printf '%s\n' '2.4.5' > resources/opencode-cli.version
+  bunx electron-vite build
+  bun -e 'import { verifyBundles } from "./script/verify-bundles.ts"; await verifyBundles("out")'
+  find out -name '*.map' -delete
+  node_modules/.bin/electron-builder --linux --dir --publish never \
+    --config electron-builder.config.ts \
+    -c.electronDist=/usr/lib/electron44 \
+    -c.electronVersion="$(cat /usr/lib/electron44/version)" \
+    -c.npmRebuild=false
+}
+
+package() {
+  cd "$srcdir/opencode/packages/desktop"
+  local resources=dist/linux-unpacked/resources
+  install -Dm644 -t "$pkgdir/usr/lib/$pkgname" \
+    "$resources/app.asar" "$resources/opencode-cli.version"
+  cp -r --no-preserve=ownership "$resources/app.asar.unpacked" "$pkgdir/usr/lib/$pkgname/"
+  install -Dm644 resources/icons/icon.png "$pkgdir/usr/lib/$pkgname/icons/icon.png"
+  ln -s /usr/bin/opencode "$pkgdir/usr/lib/$pkgname/opencode-cli"
+  # Omit app-update.yml: updates are managed by pacman, not upstream's updater.
+  install -Dm755 "$srcdir/opencode-desktop-custom.sh" "$pkgdir/usr/bin/opencode-desktop"
+  install -Dm644 "$srcdir/ai.opencode.desktop.desktop" \
+    "$pkgdir/usr/share/applications/ai.opencode.desktop.desktop"
+  install -Dm644 resources/ai.opencode.desktop.metainfo.xml \
+    "$pkgdir/usr/share/metainfo/ai.opencode.desktop.metainfo.xml"
+
+  local size
+  for size in 32 64 128; do
+    install -Dm644 "icons/prod/${size}x${size}.png" \
+      "$pkgdir/usr/share/icons/hicolor/${size}x${size}/apps/ai.opencode.desktop.png"
+  done
+  install -Dm644 icons/prod/128x128@2x.png \
+    "$pkgdir/usr/share/icons/hicolor/256x256/apps/ai.opencode.desktop.png"
+  install -Dm644 icons/prod/icon.png \
+    "$pkgdir/usr/share/icons/hicolor/512x512/apps/ai.opencode.desktop.png"
+  install -Dm644 ../../LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
