@@ -1,4 +1,5 @@
 import { getDirectory, getFilename } from "@opencode/util/path"
+import { Icon } from "@opencode/ui/icon"
 import { FileIcon } from "@opencode/ui/file-icon"
 import { Button } from "@opencode/ui/button"
 import { Dialog, DialogBody } from "@opencode/ui/dialog"
@@ -188,8 +189,11 @@ function PaletteRow(props: {
           </div>
         }
       >
-        <Match when={props.item.type === "command" || props.item.type === "setting"}>
+        <Match when={props.item.type === "command" || props.item.type === "setting" || props.item.type === "project"}>
           <div class="command-palette-row-main">
+            <Show when={props.item.type === "project"}>
+              <Icon name="folder" class="shrink-0" />
+            </Show>
             <div class="command-palette-row-text">
               <span class="command-palette-title palette-menu-title" dir="auto">
                 <SearchHighlight text={props.item.title} />

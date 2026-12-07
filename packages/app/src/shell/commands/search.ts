@@ -16,16 +16,16 @@ export function matchesCommandPaletteEntry(entry: CommandPaletteEntry, query: st
   if (!value) return true
 
   // The server matches sessions by title, so their "Session" group name must not match every one of them here.
-  const category = entry.type === "session" ? undefined : entry.category
+  const category = entry.type === "session" || entry.type === "project" ? undefined : entry.category
 
   return [entry.title, entry.description, category, entry.keywords, entry.path, entry.sessionID].some((text) =>
     text?.toLowerCase().includes(value),
   )
 }
 
-const typeOrder = { command: 0, session: 1, setting: 2, file: 3 }
+const typeOrder = { command: 0, project: 1, session: 2, setting: 3, file: 4 }
 
-/** Search results: commands lead, then sessions (those open as tabs first, then the newest), settings and files. */
+/** Search results: commands lead, then projects and sessions (those open as tabs first, then the newest), settings and files. */
 export function rankCommandPaletteEntries(
   entries: CommandPaletteEntry[],
   open: (entry: CommandPaletteEntry) => boolean,

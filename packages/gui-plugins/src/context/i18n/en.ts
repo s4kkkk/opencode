@@ -1,6 +1,8 @@
 export default {
   "tab.title": "Context",
   "mobile.title": "Usage",
+  "usage.open": "Usage",
+  "usage.chatgpt": "View usage in ChatGPT",
   "usage.tokens": "Tokens",
   "usage.usage": "Context",
   "usage.cost": "Cost",

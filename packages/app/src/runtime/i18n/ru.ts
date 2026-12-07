@@ -345,6 +345,7 @@ export const dict = {
   "home.recentlyClosed": "Недавно закрытые",
   "home.server.collapse": "Свернуть проекты сервера",
   "home.server.expand": "Развернуть проекты сервера",
+  "palette.search.projectsAndSessions": "Поиск проектов и сессий",
   "home.sessions.search.placeholder": "Поиск сессий",
   "home.sessions.search.placeholder.scoped": "Поиск сессий в {{scope}}",
   "home.sessions.search.sessions": "Сессии",

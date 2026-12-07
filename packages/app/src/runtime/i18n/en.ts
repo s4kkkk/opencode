@@ -705,6 +705,7 @@ export const dict = {
   "session.tabs.closed.empty": "No recently closed sessions",
   "home.server.collapse": "Collapse server projects",
   "home.server.expand": "Expand server projects",
+  "palette.search.projectsAndSessions": "Search projects and sessions",
   "home.sessions.search.placeholder": "Search sessions",
   "home.sessions.search.placeholder.scoped": "Search sessions in {{scope}}",
   "home.sessions.search.sessions": "Sessions",

@@ -3,6 +3,8 @@ import { Slot, usePanel, type Plugin } from "@opencode/plugin/gui"
 import { BuiltinPanel, onIdle, type BuiltinPanelTab } from "@opencode/plugin/gui/builtin"
 import type definition from "./index"
 import { SessionContextUsage } from "./indicator"
+import { Button } from "@opencode/ui/button"
+import { Icon } from "@opencode/ui/icon"
 
 const setup: Plugin.Setup<typeof definition> = (ctx) => {
   const SessionContextTab = lazy(() => import("./tab"))
@@ -30,9 +32,35 @@ const setup: Plugin.Setup<typeof definition> = (ctx) => {
   ctx.add(Slot, {
     at: "session.header",
     order: 10,
-    render: (input) => (
-      <SessionContextUsage session={input.session} active={input.active} placement="bottom" compact={input.compact} />
-    ),
+    render: (input) => {
+      const openAI = () => input.active && input.screen.composer.model()?.providerID === "openai"
+      const openUsage = () => ctx.system.openExternal("https://chatgpt.com/settings/usage")
+
+      return (
+        <div class="flex shrink-0 items-center gap-1">
+          <SessionContextUsage
+            session={input.session}
+            active={input.active}
+            placement="bottom"
+            compact={input.compact}
+            openPlanUsage={openAI() ? openUsage : undefined}
+          />
+          <Show when={openAI() && !input.compact}>
+            <Button
+              type="button"
+              variant="ghost-muted"
+              class="shrink-0 whitespace-nowrap"
+              aria-label={ctx.t("usage.chatgpt")}
+              title={ctx.t("usage.chatgpt")}
+              onClick={openUsage}
+            >
+              {ctx.t("usage.open")}
+              <Icon name="arrow-up-right" size="small" />
+            </Button>
+          </Show>
+        </div>
+      )
+    },
   })
 
   ctx.add(

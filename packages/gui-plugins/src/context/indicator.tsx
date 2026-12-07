@@ -16,6 +16,7 @@ export function SessionContextUsage(props: {
   placement?: ComponentProps<typeof Tooltip>["placement"]
   /** The button shows only its ring and opens the usage in a menu, so a narrow header keeps room for the title. */
   compact?: boolean
+  openPlanUsage?: () => void
 }) {
   const ctx = usePlugin()
   const layout = ctx.layout
@@ -156,6 +157,9 @@ export function SessionContextUsage(props: {
           {menuRow(ctx.t("usage.usage"), `${context()?.usage ?? 0}%`)}
           <Menu.Separator />
           <Menu.Item onSelect={viewContext}>{ctx.t("usage.view")}</Menu.Item>
+          <Show when={props.openPlanUsage}>
+            <Menu.Item onSelect={() => props.openPlanUsage?.()}>{ctx.t("usage.chatgpt")}</Menu.Item>
+          </Show>
         </Menu.Content>
       </Menu.Portal>
     </Menu>
