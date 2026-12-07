@@ -82,6 +82,7 @@ export function TabNavItem(
     /** A faint trailing label, such as the tab's server. */
     label?: string
     /** Hides the project avatar under a header that already names the project; shortcut hints still show. */
+    hideClose?: boolean
     hideAvatar?: boolean
     /** Marks a session whose notifications are muted. */
     muted?: boolean
@@ -601,7 +602,7 @@ export function TabNavItem(
           <span data-mark="failed" data-slot="tab-status-dot" />
           <MutedIcon data-mark="muted" />
         </span>
-        <Show when={actions}>
+        <Show when={actions && !props.hideClose}>
           <IconButton
             size="small"
             variant="ghost-muted"

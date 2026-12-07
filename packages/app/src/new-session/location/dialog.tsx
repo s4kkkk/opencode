@@ -1,3 +1,4 @@
+import { PROJECTLESS } from "../projectless"
 import { Badge } from "@opencode/ui/badge"
 import { Dialog, DialogBody } from "@opencode/ui/dialog"
 import { useDialog } from "@opencode/ui/context/dialog"
@@ -602,9 +603,11 @@ function ProjectRow(props: {
               )}
             </Show>
           </span>
-          <span class="command-palette-description" dir="ltr">
-            {props.path}
-          </span>
+          <Show when={props.path !== PROJECTLESS}>
+            <span class="command-palette-description" dir="ltr">
+              {props.path}
+            </span>
+          </Show>
         </div>
       </div>
       <Show when={props.onDrill}>{(onDrill) => <DrillButton label={props.drillLabel} onDrill={onDrill()} />}</Show>

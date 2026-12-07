@@ -844,6 +844,13 @@ export const dict = {
   "session.new.project.new": "New project",
   "session.new.project.search": "Search projects",
   "session.new.project.other.search": "Search other projects",
+  "sidebar.project.delete.title": "Delete project",
+  "sidebar.project.delete.confirm":
+    "All sessions of “{{name}}”, including archived sessions and forks, will be permanently deleted. Files on disk will be kept. Open its directory manually to add the project again.",
+  "sidebar.browser.projects": "Projects",
+  "sidebar.browser.chats": "Chats",
+  "session.new.noProject": "No project",
+  "session.new.noProject.cleanupFailed": "Session deleted, but its working folder could not be removed",
   "session.new.project.add": "Add project",
   "project.start.reconnect": "Reconnect",
   "session.new.project.trigger.tooltip": "Choose project",

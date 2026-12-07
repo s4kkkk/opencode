@@ -1,4 +1,8 @@
 import { createMemo } from "solid-js"
+import { usePlatform } from "@/runtime/platform/platform"
+import { useLanguage } from "@/runtime/i18n/language"
+import { uuid } from "@opencode/util/uuid"
+import { PROJECTLESS } from "../projectless"
 import { useDirectoryPicker } from "@/workspaces/selection/picker"
 import { type ServerCtx, useGlobal } from "@/runtime/server/runtime"
 import { useServer } from "@/runtime/server/current"
@@ -12,6 +16,8 @@ import type { PromptProjectControls, PromptServer } from "./selector"
 
 export function createComposerProjectControls(props: { draftId: string; worktree: () => string }) {
   const servers = useServers()
+  const platform = usePlatform()
+  const language = useLanguage()
   const serverSDK = useServerSDK()
   const location = useWorkspaceLocation()
   const tabs = useTabs()
@@ -62,7 +68,14 @@ export function createComposerProjectControls(props: { draftId: string; worktree
     })
   })
 
-  const selectProject = (directory: string, serverKey?: string, workspace?: string) => {
+  const selectProject = async (directory: string, serverKey?: string, workspace?: string) => {
+    if (directory === PROJECTLESS && platform.createSessionDirectory) {
+      const directory = await platform.createSessionDirectory(uuid())
+      tabs.updateDraft(props.draftId, { directory, worktree: "main", branch: undefined })
+
+      return
+    }
+
     const connection = serverKey
       ? servers.list.find((connection) => ServerConnection.key(connection) === serverKey)
       : projectServer()
@@ -99,7 +112,12 @@ export function createComposerProjectControls(props: { draftId: string; worktree
   }
 
   return createMemo<PromptProjectControls>(() => ({
-    available: projects(),
+    available: [
+      ...(platform.createSessionDirectory && servers.current(projectServer())
+        ? [{ worktree: PROJECTLESS, name: language.t("session.new.noProject"), used: true }]
+        : []),
+      ...projects(),
+    ],
     servers: servers.visible.length > 1 ? ready().map(promptServer) : undefined,
     directory: location().directory,
     projectID: location().current?.project.id,

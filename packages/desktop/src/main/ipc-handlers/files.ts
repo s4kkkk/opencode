@@ -1,3 +1,6 @@
+import { app } from "electron"
+import path from "node:path"
+import { SessionDirectories } from "../session-directories"
 import { Effect } from "effect"
 import { FileRpcs } from "../../shared/ipc-rpc"
 import { DesktopFiles, openExternalURL } from "../files"
@@ -9,7 +12,14 @@ export const fileHandlers = FileRpcs.toLayer(
     const files = yield* DesktopFiles.Service
     const handoff = yield* IpcPortHandoff
 
+    const directories = new SessionDirectories(
+      path.join(app.getPath("appData"), "opencode-desktop-custom", "session-workspaces"),
+    )
+
     return FileRpcs.of({
+      FilesCreateSessionDirectory: ({ id }) => Effect.tryPromise(() => directories.create(id)).pipe(Effect.orDie),
+      FilesRemoveSessionDirectory: ({ directory }) =>
+        Effect.tryPromise(() => directories.remove(directory)).pipe(Effect.orDie),
       FilesOpenDirectoryPicker: ({ options }) => files.openDirectoryPicker(options),
       FilesOpenFilePicker: ({ options }, context) =>
         files
@@ -19,9 +29,10 @@ export const fileHandlers = FileRpcs.toLayer(
           )
           .pipe(Effect.orDie),
       FilesReadPickedFile: ({ token, path }, context) =>
-        files
-          .readPickedFile(sender(handoff, context).id, token, path)
-          .pipe(Effect.map((buffer) => new Uint8Array(buffer)), Effect.orDie),
+        files.readPickedFile(sender(handoff, context).id, token, path).pipe(
+          Effect.map((buffer) => new Uint8Array(buffer)),
+          Effect.orDie,
+        ),
       FilesReleasePickedFiles: ({ token }, context) =>
         Effect.sync(() => files.releasePickedFiles(sender(handoff, context).id, token)),
       FilesSaveFile: ({ options, content }) => files.saveFile(options, content).pipe(Effect.orDie),

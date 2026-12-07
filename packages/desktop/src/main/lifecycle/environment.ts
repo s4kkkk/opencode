@@ -18,6 +18,9 @@ export const installContextMenu = Effect.gen(function* () {
   const { default: contextMenu } = yield* Effect.promise(() => import("electron-context-menu"))
   contextMenu({
     showSaveImageAs: true,
+    showInspectElement: false,
+    shouldShowMenu: (_event, params) =>
+      params.isEditable || !!params.selectionText.trim() || !!params.linkURL || params.mediaType === "image",
     showLookUpSelection: false,
     showSearchWithGoogle: false,
     // Getters, because electron-context-menu reads the labels each time the menu opens.

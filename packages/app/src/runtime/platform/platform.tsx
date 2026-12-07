@@ -34,6 +34,8 @@ export type FatalRendererErrorLog = {
 }
 
 type PlatformBase = {
+  createSessionDirectory?(id: string): Promise<string>
+  removeSessionDirectory?(directory: string): Promise<void>
   requestMicrophone?(): Promise<boolean>
   setVoiceCallActive?(active: boolean): Promise<void>
   /** App version */

@@ -1,3 +1,5 @@
+import { PROJECTLESS } from "@/new-session/projectless"
+import { usePlatform } from "@/runtime/platform/platform"
 import { useGlobal, useServerCtx } from "@/runtime/server/runtime"
 import { useLayout } from "@/shell/state/layout"
 import { ServerConnection, useServers } from "@/runtime/server/registry"
@@ -19,6 +21,7 @@ import {
 
 export function createHomeController() {
   const layout = useLayout()
+  const platform = usePlatform()
   const global = useGlobal()
   const servers = useServers()
   const pluginServers = usePluginServers()
@@ -150,8 +153,15 @@ export function createHomeController() {
         const conn = focusedServer()
         const project = newSessionProject()
 
-        if (!conn || !project) return
-        sessions.openProjectNewSession(conn, project.worktree)
+        if (!conn) return
+
+        if (!project && platform.createSessionDirectory && servers.current(conn)) {
+          sessions.openProjectNewSession(conn, PROJECTLESS)
+
+          return
+        }
+
+        if (project) sessions.openProjectNewSession(conn, project.worktree)
       },
       openProjectNewSession: sessions.openProjectNewSession,
       openProjectSession: sessions.openProjectSession,

@@ -2,6 +2,8 @@ import { type Accessor, createMemo } from "solid-js"
 import { Icon } from "@opencode/ui/icon"
 import { useLanguage } from "@/runtime/i18n/language"
 import { pathKey } from "@/workspaces/path-key"
+import { showToast } from "@/shell/notifications/toast"
+import { PROJECTLESS, isSessionDirectory } from "../projectless"
 
 /** A server listed in the location dialog; the current server gets no tag. */
 export type PromptServer = {
@@ -45,6 +47,10 @@ export function createPromptProjectController(input: { controls: Accessor<Prompt
 
   const current = () => {
     const controls = input.controls()
+
+    const projectless = controls.available.find((project) => project.worktree === PROJECTLESS)
+
+    if (projectless && isSessionDirectory(controls.directory)) return projectless
     const key = pathKey(controls.directory)
     const projects = controls.available.filter((project) => !project.server || project.server.key === controls.server)
 
@@ -61,7 +67,10 @@ export function createPromptProjectController(input: { controls: Accessor<Prompt
     input
       .controls()
       .available.toSorted(
-        (a, b) => Number(!!b.used) - Number(!!a.used) || (b.time?.active ?? 0) - (a.time?.active ?? 0),
+        (a, b) =>
+          Number(b.worktree === PROJECTLESS) - Number(a.worktree === PROJECTLESS) ||
+          Number(!!b.used) - Number(!!a.used) ||
+          (b.time?.active ?? 0) - (a.time?.active ?? 0),
       ),
   )
 
@@ -85,7 +94,9 @@ export function createPromptProjectController(input: { controls: Accessor<Prompt
     },
     select(project: PromptProject, workspace?: string) {
       if (matches(project, current())) return
-      input.controls().select(project.worktree, project.server?.key, workspace)
+      void Promise.resolve(input.controls().select(project.worktree, project.server?.key, workspace)).catch(() => {
+        showToast({ variant: "error", title: language.t("common.requestFailed") })
+      })
     },
   }
 }

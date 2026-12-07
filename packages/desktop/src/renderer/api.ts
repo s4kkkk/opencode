@@ -46,6 +46,8 @@ export const api: ElectronAPI = {
   onMenuCommand: (cb) => listen("MenuCommandTriggered", (event) => cb(event.id, event.accelerator)),
   onDeepLink: (cb) => listen("DeepLinkReceived", () => cb()),
 
+  createSessionDirectory: (id) => invoke("FilesCreateSessionDirectory", { id }),
+  removeSessionDirectory: (directory) => invoke("FilesRemoveSessionDirectory", { directory }),
   openDirectoryPicker: (opts) => invoke("FilesOpenDirectoryPicker", { options: opts }).then(mutable),
   openFilePicker: (opts) => invoke("FilesOpenFilePicker", { options: opts }).then(mutable),
   readPickedFile: (token, path) => invoke("FilesReadPickedFile", { token, path }).then(toArrayBuffer),

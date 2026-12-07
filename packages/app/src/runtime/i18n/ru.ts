@@ -366,6 +366,12 @@ export const dict = {
   "session.question.pending.many": "{{count}} вопросов без ответа",
 
   "session.new.project.new": "Новый проект",
+  "session.new.noProject": "Без проекта",
+  "sidebar.project.delete.title": "Удалить проект",
+  "sidebar.project.delete.confirm":
+    "Все сессии проекта «{{name}}», включая архивные и ответвления, будут удалены безвозвратно. Файлы на диске останутся. Для повторного добавления проекта выберите его каталог вручную.",
+  "sidebar.browser.projects": "Проекты",
+  "sidebar.browser.chats": "Чаты",
   "session.new.project.search": "Поиск проектов",
   "session.new.project.add": "Добавить проект",
   "session.new.workspace.runIn": "Запустить сессию в",

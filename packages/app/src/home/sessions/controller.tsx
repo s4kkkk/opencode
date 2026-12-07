@@ -475,7 +475,8 @@ export function createHomeSessionsController(home: HomeController) {
     session: {
       showProjectName: () => !home.project.selected(),
       server: () => home.selection.value().server,
-      canCreate: () => !!home.project.newSession(),
+      canCreate: () =>
+        !!home.project.newSession() || !!(platform.createSessionDirectory && home.server.focusedContext()?.isLocal),
       lookup: async (sessionID: string, signal?: AbortSignal) => {
         const ctx = home.server.focusedContext()
 

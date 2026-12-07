@@ -1,3 +1,5 @@
+import { PROJECTLESS } from "@/new-session/projectless"
+import { usePlatform } from "@/runtime/platform/platform"
 import { useLanguage } from "@/runtime/i18n/language"
 import { ServerConnection, useServers } from "@/runtime/server/registry"
 import { useGlobal } from "@/runtime/server/runtime"
@@ -18,6 +20,7 @@ type StartTarget =
 
 export function useProjectStart() {
   const layout = useLayout()
+  const platform = usePlatform()
 
   const global = useGlobal()
 
@@ -93,6 +96,12 @@ export function useProjectStart() {
     if (next.type === "new") {
       global.serverCtx(server)?.projects.touch(next.project.worktree)
       void tabs.newDraft({ server, directory: next.project.worktree, draftID })
+
+      return true
+    }
+
+    if (platform.createSessionDirectory && servers.current(conn)) {
+      void tabs.newDraft({ server, directory: PROJECTLESS, draftID })
 
       return true
     }

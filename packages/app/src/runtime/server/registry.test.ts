@@ -150,3 +150,29 @@ test("used and last projects follow dynamic server scopes, and migration consume
   expect(store.lastProjectID).toEqual({ local: "a", [props.server]: "remote-project" })
   expect(store.usedProjectIDs).toEqual({ local: ["a"], [props.server]: ["remote-project"] })
 })
+
+test("forgotten directories persist per server and return only when explicitly restored", () => {
+  const [store, setStore] = createStore(Schema.decodeUnknownSync(serverSchema())({}))
+  const props: ProjectScopeProps = { server: ServerConnection.Key.make("https://one.example") }
+
+  const projects = createServerProjects({
+    store,
+    setStore,
+    scope: () => ServerScope.fromServerKey(props.server, props.canonicalLocalServer),
+  })
+
+  projects.forget("/repo")
+  projects.forget("/repo")
+  expect(projects.forgotten()).toEqual(["/repo"])
+
+  const reloaded = Schema.decodeUnknownSync(serverSchema())(JSON.parse(JSON.stringify(store)))
+
+  expect(reloaded.forgottenProjectDirectories?.[props.server]).toEqual(["/repo"])
+  props.server = ServerConnection.Key.make("https://two.example")
+  expect(projects.forgotten()).toEqual([])
+  projects.restore("/repo")
+  props.server = ServerConnection.Key.make("https://one.example")
+  expect(projects.forgotten()).toEqual(["/repo"])
+  projects.restore("/repo")
+  expect(projects.forgotten()).toEqual([])
+})

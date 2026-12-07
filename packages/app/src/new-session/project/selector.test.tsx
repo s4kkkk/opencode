@@ -38,6 +38,7 @@ describe("new session project selection", () => {
       worktree: "/remote",
       server: { key: "remote", name: "Remote", kind: "remote" as const },
     }
+
     const local = {
       id: "shared",
       worktree: "/local",
@@ -63,6 +64,7 @@ describe("new session project selection", () => {
   test("lists every server's projects in one list: used first, then the rest, each by recent activity", () => {
     const local = { key: "sidecar", name: "hailmary", kind: "current" as const }
     const apollo = { key: "http://apollo:4096", name: "apollo", kind: "remote" as const }
+
     const entry = (id: string, server: typeof local | typeof apollo, active: number, used: boolean) => ({
       id,
       worktree: `/${id}`,
@@ -97,5 +99,40 @@ describe("new session project selection", () => {
       ])
       dispose()
     })
+  })
+})
+
+test("a managed session selects No project instead of another recent project", () => {
+  const destination = { worktree: "opencode:no-project", name: "No project", used: true }
+
+  const controls: PromptProjectControls = {
+    available: [{ worktree: "/real-project", used: true, time: { active: 100 } }, destination],
+    directory: "/data/opencode-desktop-custom/session-workspaces/11111111-1111-4111-8111-111111111111",
+    select() {},
+    add() {},
+  }
+
+  createRoot((dispose) => {
+    const controller = createPromptProjectController({ controls: () => controls })
+    expect(controller.selected()).toBe(destination)
+    dispose()
+  })
+})
+
+test("No project stays first even when a real project has more recent activity", () => {
+  const destination = { worktree: "opencode:no-project", name: "No project", used: true }
+
+  const controls: PromptProjectControls = {
+    available: [{ worktree: "/real-project", used: true, time: { active: 100 } }, destination],
+    directory: "/real-project",
+    select() {},
+    add() {},
+  }
+
+  createRoot((dispose) => {
+    const controller = createPromptProjectController({ controls: () => controls })
+    expect(controller.projects()[0]).toBe(destination)
+    expect(controller.selected()?.worktree).toBe("/real-project")
+    dispose()
   })
 })

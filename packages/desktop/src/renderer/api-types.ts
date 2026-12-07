@@ -42,6 +42,8 @@ export type ElectronAPI = {
   themeReady(): Promise<void>
   onMenuCommand(cb: (id: string, accelerator: boolean) => void): () => void
   onDeepLink(cb: () => void): () => void
+  createSessionDirectory(id: string): Promise<string>
+  removeSessionDirectory(directory: string): Promise<void>
   openDirectoryPicker(opts?: DirectoryPickerOptions): Promise<string | string[] | null>
   openFilePicker(opts?: FilePickerOptions): Promise<PickedFiles | null>
   readPickedFile(token: string, path: string): Promise<ArrayBuffer>

@@ -1,3 +1,5 @@
+import { isSessionDirectory } from "@/new-session/projectless"
+import { usePlatform } from "@/runtime/platform/platform"
 import { createSimpleContext } from "@opencode/ui/context"
 import {
   Accessor,
@@ -205,6 +207,7 @@ function createServerController(
   sessionPreferences: ReturnType<typeof createSessionPreferences>,
 ) {
   const language = useLanguage()
+  const platform = usePlatform()
   const settings = useSettings()
   const tabs = useTabs()
   const servers = useServers()
@@ -234,7 +237,30 @@ function createServerController(
 
   const data = createDesktopData({
     data: source,
-    remove: (sessionID) => sdk.api.session.remove({ sessionID }),
+    remove: async (sessionID) => {
+      const session = source.session.get(sessionID) ?? source.session.list().find((item) => item.id === sessionID)
+
+      const directory = (
+        session ?? (isLocal() && platform.removeSessionDirectory ? await sdk.api.session.get({ sessionID }) : undefined)
+      )?.location.directory
+
+      await sdk.api.session.remove({ sessionID })
+
+      if (!isLocal() || !directory || !isSessionDirectory(directory) || !platform.removeSessionDirectory) return
+      // Forks can share a location. Retain the folder while any session (including archived ones) still uses it.
+      await sdk.api.session
+        .list({ directory, limit: 1 })
+        .then(async (remaining) => {
+          if (remaining.data.length === 0) await platform.removeSessionDirectory?.(directory)
+        })
+        .catch((error) => {
+          showToast({
+            variant: "error",
+            title: language.t("session.new.noProject.cleanupFailed"),
+            description: formatServerError(error, language.t),
+          })
+        })
+    },
   })
 
   // Transcripts otherwise stay loaded for every session this window ever opened. Open tabs and the three most
@@ -278,12 +304,19 @@ function createServerController(
   // Projects whose repository has no root commit share the `global` ID; their name and icon stay local to the
   // directory because the server cannot tell them apart.
   function withLocalMeta(project: Project): Project {
+    if (isLocal() && isSessionDirectory(project.worktree))
+      return { ...project, name: language.t("session.new.noProject") }
+
     if (project.id !== "global") return project
 
     return { ...project, ...sync.child(project.worktree)[0].projectMeta }
   }
 
-  const list = createMemo(() => sync.data.project.map(withLocalMeta))
+  const list = createMemo(() =>
+    sync.data.project
+      .filter((project) => !projects.forgotten().some((directory) => pathKey(directory) === pathKey(project.worktree)))
+      .map(withLocalMeta),
+  )
 
   // One directory can belong to several project IDs, for example a folder resolved before `.git` existed and again
   // after a remote was added. The list is most recent first, so the first project per path is the current one.
@@ -291,6 +324,7 @@ function createServerController(
     const seen = new Set<string>()
 
     return list().filter((project) => {
+      if (isLocal() && isSessionDirectory(project.worktree)) return false
       const key = pathKey(project.worktree)
 
       if (seen.has(key)) return false
@@ -336,6 +370,7 @@ function createServerController(
       .get({ location: { directory } })
       .then(async (location) => {
         await sync.project.refresh()
+        projects.restore(directory)
         projects.touch(location.project.id)
 
         return list().find((project) => project.id === location.project.id)
@@ -359,13 +394,13 @@ function createServerController(
       return isLocal()
     },
     projects: {
-      list,
+      list: () => list().filter((project) => !isLocal() || !isSessionDirectory(project.worktree)),
       unique,
       used,
       add,
       forDirectory,
       forSession: (session: SessionInfo): Project | undefined => projectForSession(session, list()),
-      last: () => list().find((project) => project.id === projects.last()),
+      last: () => unique().find((project) => project.id === projects.last()),
       // Marks the project of a directory as used from this client, and as the last one.
       touch(directory: string) {
         const id = forDirectory(directory)?.id
@@ -373,6 +408,9 @@ function createServerController(
         if (id) projects.touch(id)
       },
       // Removes a project from this client's used projects until it is used again; the server keeps it.
+      forget(project: Pick<Project, "worktree">) {
+        projects.forget(project.worktree)
+      },
       hide(project: Pick<Project, "worktree">) {
         const key = pathKey(project.worktree)
         projects.hide(list().flatMap((item) => (pathKey(item.worktree) === key ? [item.id] : [])))

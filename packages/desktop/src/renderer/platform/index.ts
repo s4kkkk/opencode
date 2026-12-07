@@ -21,6 +21,8 @@ export function createDesktopPlatform(api: ElectronAPI, windowState: DesktopWind
 
   return {
     platform: "desktop",
+    createSessionDirectory: (id) => api.createSessionDirectory(id),
+    removeSessionDirectory: (directory) => api.removeSessionDirectory(directory),
     os,
     version: windowState.version,
     windowID: windowState.id,

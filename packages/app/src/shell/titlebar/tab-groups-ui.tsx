@@ -1,3 +1,4 @@
+import { SidebarChatPicker } from "./sidebar-chat-picker"
 import { createEffect, createMemo, createSignal, For, on, onCleanup, Show, untrack, type JSX } from "solid-js"
 import { createStore, produce } from "solid-js/store"
 import { createSimpleContext } from "@opencode/ui/context"
@@ -1230,8 +1231,8 @@ export function TabFilterInput(props: { trailing?: JSX.Element }) {
 
 export function VerticalTabGroupsControls() {
   return (
-    <div class="my-2.5 flex w-full shrink-0 items-center">
-      <TabFilterInput trailing={<TabGroupingMenu />} />
+    <div class="mt-3 flex min-h-0 w-full flex-1 flex-col">
+      <SidebarChatPicker />
     </div>
   )
 }

@@ -1,3 +1,4 @@
+import { PROJECTLESS } from "@/new-session/projectless"
 import { createEffect, createMemo, createSignal, Match, on, onCleanup, Show, Switch, untrack } from "solid-js"
 import { Portal } from "solid-js/web"
 import { useLocation } from "@solidjs/router"
@@ -370,6 +371,12 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
 
                   if (conn && project) {
                     void tabs.newDraft({ server: ServerConnection.key(conn), directory: project.worktree, draftID }, "")
+
+                    return true
+                  }
+
+                  if (conn && platform.createSessionDirectory && servers.current(conn)) {
+                    void tabs.newDraft({ server: ServerConnection.key(conn), directory: PROJECTLESS, draftID }, "")
 
                     return true
                   }
@@ -1113,55 +1120,57 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                                         <VerticalTabGroupsControls />
                                       </Show>
                                     </Show>
-                                    <div class="flex min-h-0 flex-1 flex-col gap-1">
-                                      <Switch fallback={defaultVerticalTabStrip()}>
-                                        <Match when={navigationSessions() && navigationWindow()}>
-                                          {(navigation) => (
-                                            <NavigationSessions
-                                              navigation={navigation()}
+                                    <Show when={!isGroupedSidebarList() || navigationSessions()}>
+                                      <div class="flex min-h-0 flex-1 flex-col gap-1">
+                                        <Switch fallback={defaultVerticalTabStrip()}>
+                                          <Match when={navigationSessions() && navigationWindow()}>
+                                            {(navigation) => (
+                                              <NavigationSessions
+                                                navigation={navigation()}
+                                                groups={navigationGroups}
+                                                onNewSession={openNewTab}
+                                                actions={
+                                                  <>
+                                                    {homeButton(true)}
+                                                    {automationsButton(true)}
+                                                    {settingsButton()}
+                                                  </>
+                                                }
+                                              />
+                                            )}
+                                          </Match>
+                                          <Match when={newNavigation()}>
+                                            <NavigationTabs
+                                              position="side"
+                                              currentTab={currentTab()}
                                               groups={navigationGroups}
-                                              onNewSession={openNewTab}
-                                              actions={
-                                                <>
-                                                  {homeButton(true)}
-                                                  {automationsButton(true)}
-                                                  {settingsButton()}
-                                                </>
-                                              }
                                             />
-                                          )}
-                                        </Match>
-                                        <Match when={newNavigation()}>
-                                          <NavigationTabs
-                                            position="side"
-                                            currentTab={currentTab()}
-                                            groups={navigationGroups}
-                                          />
-                                        </Match>
-                                        <Match when={prototype() && settings.appearance.navigation() === "list"}>
-                                          <RecentSessions
-                                            organize={{
-                                              viewAll: () => {
-                                                if (layout.route().type !== "home") toggleHome()
-                                              },
-                                            }}
-                                            pinned={listPins}
-                                          />
-                                        </Match>
-                                        <Match when={prototype()}>{pinnedVerticalStrip()}</Match>
-                                        <Match when={settings.appearance.tabLayout() === "inbox"}>
-                                          <SidebarInbox />
-                                        </Match>
-                                        <Match when={settings.general.sidebarOrganize() === "customize"}>
-                                          <SidebarCustomized currentTab={currentTab()} onNewSession={openNewTab}>
-                                            {(grouped) => verticalTabStrip(undefined, undefined, grouped)}
-                                          </SidebarCustomized>
-                                        </Match>
-                                        <Match when={settings.general.sidebarOrganize() === "recent"}>
-                                          <RecentSessions />
-                                        </Match>
-                                      </Switch>
-                                    </div>
+                                          </Match>
+                                          <Match when={prototype() && settings.appearance.navigation() === "list"}>
+                                            <RecentSessions
+                                              organize={{
+                                                viewAll: () => {
+                                                  if (layout.route().type !== "home") toggleHome()
+                                                },
+                                              }}
+                                              pinned={listPins}
+                                            />
+                                          </Match>
+                                          <Match when={prototype()}>{pinnedVerticalStrip()}</Match>
+                                          <Match when={settings.appearance.tabLayout() === "inbox"}>
+                                            <SidebarInbox />
+                                          </Match>
+                                          <Match when={settings.general.sidebarOrganize() === "customize"}>
+                                            <SidebarCustomized currentTab={currentTab()} onNewSession={openNewTab}>
+                                              {(grouped) => verticalTabStrip(undefined, undefined, grouped)}
+                                            </SidebarCustomized>
+                                          </Match>
+                                          <Match when={settings.general.sidebarOrganize() === "recent"}>
+                                            <RecentSessions />
+                                          </Match>
+                                        </Switch>
+                                      </div>
+                                    </Show>
                                     <Show when={titlebarItems.ids().length > 0}>
                                       <div data-slot="vertical-tabs-footer" class="mt-2 flex w-full shrink-0 flex-col">
                                         <TitlebarItems items={titlebarItems} vertical />

@@ -2,15 +2,13 @@
 # Local-only recipe: build the adjacent checkout, including uncommitted changes.
 pkgname=opencode-desktop-custom
 pkgver=2.4.5
-pkgrel=1
+pkgrel=2
 pkgdesc='OpenCode desktop with custom GUI changes and the system harness'
 arch=('x86_64')
 url='https://github.com/s4kkkk/opencode'
 license=('MIT')
 depends=('electron44' 'gcc-libs' 'glibc' 'opencode=2.4.5' 'sh')
 makedepends=('bun' 'git' 'nodejs' 'rsync')
-provides=("opencode-desktop=$pkgver")
-conflicts=('opencode-desktop')
 options=('!debug' '!strip')
 source=('opencode-desktop-custom.sh' 'ai.opencode.desktop.desktop')
 sha256sums=('082c72496bced1c6ab45a9acf3d64a4888ef93c5ae39e17a24c54454fd5cafad'
@@ -32,6 +30,13 @@ prepare() {
 
   cd "$srcdir/opencode"
   bun install --frozen-lockfile --ignore-scripts
+
+  # Keep the custom client's profile and single-instance lock separate as well.
+  sed -i \
+    -e 's/export const APP_NAME = identity.appName/export const APP_NAME = "OpenCode Custom"/' \
+    -e 's/export const APP_ID = identity.appID/export const APP_ID = "ai.opencode.desktop.custom"/' \
+    -e 's/export const APP_USER_MODEL_ID = identity.appUserModelID/export const APP_USER_MODEL_ID = "ai.opencode.desktop.custom"/' \
+    packages/desktop/src/main/constants.ts
 
   # System Electron's resourcesPath points to /usr/lib/electron44.
   local file
@@ -71,20 +76,35 @@ package() {
   install -Dm644 resources/icons/icon.png "$pkgdir/usr/lib/$pkgname/icons/icon.png"
   ln -s /usr/bin/opencode "$pkgdir/usr/lib/$pkgname/opencode-cli"
   # Omit app-update.yml: updates are managed by pacman, not upstream's updater.
-  install -Dm755 "$srcdir/opencode-desktop-custom.sh" "$pkgdir/usr/bin/opencode-desktop"
+  install -Dm755 "$srcdir/opencode-desktop-custom.sh" "$pkgdir/usr/bin/$pkgname"
+  # Leave the upstream opencode:// handler registered to the regular client.
+  sed -i \
+    -e '2i export OPENCODE_DESKTOP_DISABLE_PROTOCOL_REGISTRATION=1' \
+    -e 's|app.asar|app.asar --class=ai.opencode.desktop.custom|' \
+    "$pkgdir/usr/bin/$pkgname"
   install -Dm644 "$srcdir/ai.opencode.desktop.desktop" \
-    "$pkgdir/usr/share/applications/ai.opencode.desktop.desktop"
+    "$pkgdir/usr/share/applications/ai.opencode.desktop.custom.desktop"
+  sed -i \
+    -e 's/^Exec=opencode-desktop /Exec=opencode-desktop-custom /' \
+    -e 's/^Icon=.*/Icon=ai.opencode.desktop.custom/' \
+    -e 's/^StartupWMClass=.*/StartupWMClass=ai.opencode.desktop.custom/' \
+    -e '/^MimeType=/d' \
+    "$pkgdir/usr/share/applications/ai.opencode.desktop.custom.desktop"
   install -Dm644 resources/ai.opencode.desktop.metainfo.xml \
-    "$pkgdir/usr/share/metainfo/ai.opencode.desktop.metainfo.xml"
+    "$pkgdir/usr/share/metainfo/ai.opencode.desktop.custom.metainfo.xml"
+  sed -i \
+    -e 's/ai\.opencode\.desktop/ai.opencode.desktop.custom/g' \
+    -e 's/<name>OpenCode<\/name>/<name>OpenCode Custom<\/name>/' \
+    "$pkgdir/usr/share/metainfo/ai.opencode.desktop.custom.metainfo.xml"
 
   local size
   for size in 32 64 128; do
     install -Dm644 "icons/prod/${size}x${size}.png" \
-      "$pkgdir/usr/share/icons/hicolor/${size}x${size}/apps/ai.opencode.desktop.png"
+      "$pkgdir/usr/share/icons/hicolor/${size}x${size}/apps/ai.opencode.desktop.custom.png"
   done
   install -Dm644 icons/prod/128x128@2x.png \
-    "$pkgdir/usr/share/icons/hicolor/256x256/apps/ai.opencode.desktop.png"
+    "$pkgdir/usr/share/icons/hicolor/256x256/apps/ai.opencode.desktop.custom.png"
   install -Dm644 icons/prod/icon.png \
-    "$pkgdir/usr/share/icons/hicolor/512x512/apps/ai.opencode.desktop.png"
+    "$pkgdir/usr/share/icons/hicolor/512x512/apps/ai.opencode.desktop.custom.png"
   install -Dm644 ../../LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

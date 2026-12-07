@@ -20,6 +20,7 @@ import { useLocation, useNavigate } from "@solidjs/router"
 import { usePlatform } from "@/runtime/platform/platform"
 import { useSettings } from "@/settings/model"
 import { uuid } from "@opencode/util/uuid"
+import { PROJECTLESS, isSessionDirectory } from "@/new-session/projectless"
 import { SessionTabsRemovedDetail } from "@/shell/titlebar/session-events"
 import { sessionHref } from "@/shell/routes/session"
 import { createTabMemory } from "./memory"
@@ -626,7 +627,15 @@ export const { use: useTabs, provider: TabsProvider } = createSimpleContext({
         options?: { selection?: { start: number; end: number } },
       ) {
         const draftID = draft.draftID ?? uuid()
-        const tab = { ...draft, type: "draft" as const, draftID }
+
+        const directory =
+          platform.createSessionDirectory &&
+          servers.list.some((server) => ServerConnection.key(server) === draft.server && servers.current(server)) &&
+          (draft.directory === PROJECTLESS || isSessionDirectory(draft.directory))
+            ? await platform.createSessionDirectory(draftID)
+            : draft.directory
+
+        const tab = { ...draft, directory, type: "draft" as const, draftID }
         memory.ensure(tabKey(tab), "prompt", () => createDraftComposerState(draftID, { prompt, model }))
 
         if (options?.selection) {

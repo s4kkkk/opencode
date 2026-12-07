@@ -1,3 +1,4 @@
+import { PROJECTLESS } from "./projectless"
 import { Tooltip } from "@opencode/ui/tooltip"
 import { Icon } from "@opencode/ui/icon"
 import { Keybind } from "@opencode/ui/keybind"
@@ -246,7 +247,7 @@ function NewSessionLocation(props: {
   const path = () => {
     const selection = props.workspace.selection.value()
 
-    if (selection === "create") return
+    if (selection === "create" || props.project.worktree === PROJECTLESS) return
 
     return selection === "main" ? props.workspace.project.root() : selection
   }

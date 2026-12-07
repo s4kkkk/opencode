@@ -66,6 +66,21 @@ export function createServerProjects(input: {
     },
     used,
     use,
+    forgotten: () => input.store.forgottenProjectDirectories?.[input.scope()] ?? [],
+    forget(directory: string) {
+      input.setStore("forgottenProjectDirectories", {
+        ...input.store.forgottenProjectDirectories,
+        [input.scope()]: [...new Set([...(input.store.forgottenProjectDirectories?.[input.scope()] ?? []), directory])],
+      })
+    },
+    restore(directory: string) {
+      input.setStore("forgottenProjectDirectories", {
+        ...input.store.forgottenProjectDirectories,
+        [input.scope()]: (input.store.forgottenProjectDirectories?.[input.scope()] ?? []).filter(
+          (item) => item !== directory,
+        ),
+      })
+    },
     hide(projectIDs: string[]) {
       input.setStore(
         "usedProjectIDs",

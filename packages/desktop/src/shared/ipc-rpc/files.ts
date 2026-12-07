@@ -84,7 +84,18 @@ export const FilesWriteClipboardText = Rpc.make("FilesWriteClipboardText", {
   payload: { text: Schema.String },
 })
 
+export const FilesCreateSessionDirectory = Rpc.make("FilesCreateSessionDirectory", {
+  payload: { id: Schema.String },
+  success: Schema.String,
+})
+
+export const FilesRemoveSessionDirectory = Rpc.make("FilesRemoveSessionDirectory", {
+  payload: { directory: Schema.String },
+})
+
 export const FileRpcs = RpcGroup.make(
+  FilesCreateSessionDirectory,
+  FilesRemoveSessionDirectory,
   FilesOpenDirectoryPicker,
   FilesOpenFilePicker,
   FilesReadPickedFile,
