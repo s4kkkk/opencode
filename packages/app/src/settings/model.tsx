@@ -364,12 +364,13 @@ export const defaultSettings: Settings = {
     timelineWidth: "comfortable",
     foldUserMessages: false,
     wrapCodeBlocks: false,
+    tabGroups: true,
     sidebarOrganize: "list",
     mobileTitlebarPosition: "top",
     followUpBehavior: "steer",
     questionSubmitKey: "enter",
   },
-  appearance: { fontSize: 14, mono: "", sans: "", terminal: "", tabLayout: "horizontal", reduceMotion: "system" },
+  appearance: { fontSize: 14, mono: "", sans: "", terminal: "", tabLayout: "vertical", reduceMotion: "system" },
   keybinds: {},
   permissions: { autoApprove: false, autoApproveProjects: {} },
   workspaces: { defaultDestination: "last-used", lastUsed: {} },
@@ -439,14 +440,20 @@ export const { use: useSettings, provider: SettingsProvider } = createSimpleCont
   name: "Settings",
   gate: false,
   init: () => {
-    const [store, setStore, , ready] = persisted({ key: "settings.v3", sync: true }, settingsPersistence, defaultSettings)
+    const [store, setStore, , ready] = persisted(
+      { key: "settings.v3", sync: true },
+      settingsPersistence,
+      defaultSettings,
+    )
 
     const prototypes = recentSessionsAvailable(usePlatform().platform, import.meta.env.VITE_OPENCODE_CHANNEL)
 
     // Fixture builds offer it too, so e2e can switch it on. It stays off until switched on.
     const navigationAvailable =
-      newNavigationAvailable(import.meta.env.VITE_OPENCODE_CHANNEL, import.meta.env.DEV) ||
-      import.meta.env.VITE_OPENCODE_TEST_FIXTURES === "1"
+      newNavigationAvailable(
+        import.meta.env.VITE_OPENCODE_CHANNEL,
+        import.meta.env.DEV && usePlatform().platform !== "desktop",
+      ) || import.meta.env.VITE_OPENCODE_TEST_FIXTURES === "1"
 
     const navigation = createMemo(() => resolveNavigation(store.navigation))
 
@@ -462,10 +469,7 @@ export const { use: useSettings, provider: SettingsProvider } = createSimpleCont
       newNavigation() ? "list" : resolveSidebarOrganize(store.general?.sidebarOrganize, sidebarOrganizeOptions),
     )
 
-    const tabGroups = withFallback(
-      () => store.general?.tabGroups,
-      import.meta.env.DEV && import.meta.env.VITE_OPENCODE_TEST_FIXTURES !== "1",
-    )
+    const tabGroups = withFallback(() => store.general?.tabGroups, defaultSettings.general.tabGroups ?? true)
 
     const showCustomAgents = withFallback(
       () => store.general?.showCustomAgents,

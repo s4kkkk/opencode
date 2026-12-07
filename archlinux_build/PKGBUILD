@@ -2,7 +2,7 @@
 # Local-only recipe: build the adjacent checkout, including uncommitted changes.
 pkgname=opencode-desktop-custom
 pkgver=2.4.5
-pkgrel=2
+pkgrel=1
 pkgdesc='OpenCode desktop with custom GUI changes and the system harness'
 arch=('x86_64')
 url='https://github.com/s4kkkk/opencode'
@@ -30,13 +30,6 @@ prepare() {
 
   cd "$srcdir/opencode"
   bun install --frozen-lockfile --ignore-scripts
-
-  # Keep the custom client's profile and single-instance lock separate as well.
-  sed -i \
-    -e 's/export const APP_NAME = identity.appName/export const APP_NAME = "OpenCode Custom"/' \
-    -e 's/export const APP_ID = identity.appID/export const APP_ID = "ai.opencode.desktop.custom"/' \
-    -e 's/export const APP_USER_MODEL_ID = identity.appUserModelID/export const APP_USER_MODEL_ID = "ai.opencode.desktop.custom"/' \
-    packages/desktop/src/main/constants.ts
 
   # System Electron's resourcesPath points to /usr/lib/electron44.
   local file

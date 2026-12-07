@@ -19,6 +19,7 @@ desktop-dev:
 
 # Bypass script/dev.ts: it always selects the source or a downloaded CLI.
 # As in the Arch package, a symlink supplies the CLI at the expected resource path.
+# Use the packaged custom profile and release UI settings for representative testing.
 # Reuse mode accepts the running service's version and keeps it alive on GUI exit.
 desktop-system:
 	@set -eu; \
@@ -28,19 +29,20 @@ desktop-system:
 	printf 'Using system OpenCode %s (%s)\n' "$$version" "$$cli"; \
 	cd packages/desktop; \
 	bun run install-electron; \
-	bun script/copy-icons.ts local; \
+	bun script/copy-icons.ts prod; \
 	ln -sfn "$$cli" resources/opencode-cli; \
 	printf '%s\n' "$$version" > resources/opencode-cli.version; \
 	exec env \
 	  -u OPENCODE_DESKTOP_CLI_DEV \
+	  -u OPENCODE_DESKTOP_USER_DATA \
 	  -u OPENCODE_DESKTOP_SERVER_CHANNEL \
 	  -u OPENCODE_DESKTOP_REUSE_SERVICE_FILE \
-	  OPENCODE_CHANNEL=local \
+	  OPENCODE_CHANNEL=prod \
 	  OPENCODE_VERSION="$$version" \
 	  OPENCODE_DISABLE_CHANNEL_DB=0 \
 	  OPENCODE_DESKTOP_REUSE_SERVER=1 \
 	  OPENCODE_DESKTOP_ISOLATED_SERVER=0 \
-	  OPENCODE_DESKTOP_USER_DATA="$(CURDIR)/.cache/desktop-system" \
+	  OPENCODE_DESKTOP_DISABLE_PROTOCOL_REGISTRATION=1 \
 	  bunx electron-vite dev
 
 archlinux-pkg:

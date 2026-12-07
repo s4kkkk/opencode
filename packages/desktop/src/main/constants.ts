@@ -1,5 +1,5 @@
 import { app } from "electron"
-import { resolveIdentity, type Channel } from "./identity"
+import type { Channel } from "./identity"
 
 const raw = import.meta.env.OPENCODE_CHANNEL
 
@@ -7,10 +7,8 @@ export const CHANNEL: Channel = raw === "local" || raw === "dev" || raw === "bet
 
 export const VERSION = app.isPackaged ? app.getVersion() : (process.env.OPENCODE_VERSION ?? app.getVersion())
 
-const identity = resolveIdentity(CHANNEL, app.isPackaged)
+export const APP_NAME = "OpenCode Custom"
 
-export const APP_NAME = identity.appName
+export const APP_ID = "ai.opencode.desktop.custom"
 
-export const APP_ID = identity.appID
-
-export const APP_USER_MODEL_ID = identity.appUserModelID
+export const APP_USER_MODEL_ID = APP_ID
