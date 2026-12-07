@@ -15,7 +15,8 @@ export default {
   loadingChanges: "Загрузка изменений…",
   noChanges: "Нет изменений",
   "settings.wrapLines.title": "Переносить строки",
-  "settings.wrapLines.description": "Перенос длинных строк в мобильных различиях вместо горизонтальной прокрутки",
+  "settings.wrapLines.description":
+    "Переносить длинные строки при просмотре изменений на мобильных устройствах, чтобы не прокручивать их по горизонтали",
   "menu.count.one": "Изменён {{count}} файл",
   "menu.count.few": "Изменено {{count}} файла",
   "menu.count.many": "Изменено {{count}} файлов",

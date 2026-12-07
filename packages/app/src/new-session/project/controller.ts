@@ -97,16 +97,23 @@ export function createComposerProjectControls(props: { draftId: string; worktree
       : projectServer()
 
     if (!connection) return
+    const server = ServerConnection.key(connection)
+    const ctx = global.serverCtx(server)
+
+    if (!ctx) return
     pickDirectory({
       server: connection,
       location: ServerConnection.key(connection) === ServerConnection.key(projectServer()) ? location().ref : undefined,
       title,
-      onSelect: (result) => {
+      onSelect: async (result) => {
         const directory = Array.isArray(result) ? result[0] : result
 
         if (!directory) return
-        void global.serverCtx(ServerConnection.key(connection))?.projects.add(directory)
-        selectProject(directory, serverKey)
+        const added = await ctx.projects.add(directory)
+
+        // The provider and agent catalogs are keyed by the directory returned by the harness.
+        if (added)
+          tabs.updateDraft(props.draftId, { server, directory: added.directory, worktree: "main", branch: undefined })
       },
     })
   }

@@ -1,4 +1,11 @@
 export const dict = {
+  "automations.title": "Автоматизации",
+  "session.copy": "Копировать",
+  "session.copy.id": "Идентификатор сессии",
+  "session.copy.title": "Название сессии",
+  "session.copy.projectID": "Идентификатор проекта",
+  "common.regenerateTitle": "Сгенерировать новое название",
+  "settings.experimental.row.tabGroups.title": "Группы вкладок",
   "desktop.menu.app": "OpenCode",
   "desktop.menu.file": "Файл",
   "desktop.menu.edit": "Правка",
@@ -631,7 +638,7 @@ export const dict = {
   "settings.projects.description": "Управлять настройками проекта на этом сервере",
   "settings.projects.empty": "Проекты не найдены",
   "settings.extensions.description": "Управление расширениями, доступными на этом сервере",
-  "settings.extensions.tab.mcps": "МКП",
+  "settings.extensions.tab.mcps": "MCP",
   "settings.extensions.tab.skills": "Навыки",
   "settings.extensions.availableAll": "Доступно для всех проектов",
   "settings.extensions.manageConfig": "Управление в opencode.json",
@@ -1477,6 +1484,12 @@ export const dict = {
   "settings.timeline.row.turnDiffs.title": "Изменённые файлы",
   "settings.timeline.row.turnDiffs.description": "Показывать файлы, изменённые за ход, после его завершения",
   "settings.timeline.category.commentary": "Комментарии",
+  "settings.general.row.smoothScrolling.title": "Плавная прокрутка",
+  "settings.general.row.smoothScrolling.description":
+    "Плавно прокручивать колёсиком мыши. Настройка вступит в силу после перезапуска OpenCode.",
+  "settings.general.row.keepServiceRunning.title": "Работать в фоновом режиме",
+  "settings.general.row.keepServiceRunning.description":
+    "Оставлять сессии, терминалы и MCP-серверы активными после выхода из приложения. Если выключить этот параметр, при выходе остановится и служба OpenCode, которую использует CLI.",
   "settings.general.row.spellcheck.title": "Проверка орфографии",
   "settings.general.row.spellcheck.description": "Подчёркивать слова с ошибками при вводе",
   "settings.general.notifications.questions.title": "Вопросы",

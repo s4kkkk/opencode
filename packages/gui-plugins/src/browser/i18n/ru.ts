@@ -2,6 +2,7 @@ export default {
   "command.open": "Открыть браузер",
   "command.reload": "Перезагрузить страницу браузера",
   "tab.title": "Браузер",
+  "settings.title": "Браузер",
   "address.label": "Адрес браузера",
   "action.stop": "Остановить",
   unsupported: "Это настольное приложение не поддерживает панель браузера.",

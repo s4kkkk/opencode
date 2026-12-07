@@ -14,7 +14,6 @@ import { TabNavItem } from "./tab-nav"
 import { tabHref } from "@/shell/tabs/tabs"
 import { Icon } from "@opencode/ui/icon"
 import { Loader } from "@opencode/ui/loader"
-import { TextInput } from "@opencode/ui/text-input"
 import { displayName } from "@opencode/ui/project-avatar"
 import { isSessionDirectory } from "@/new-session/projectless"
 import { useLanguage } from "@/runtime/i18n/language"
@@ -33,7 +32,6 @@ type ChatChoice = { server: ServerConnection.Key; ctx: ServerCtx; session: Sessi
 
 type SidebarPage = {
   target: string
-  query: string
   page: number
   items: ChatChoice[]
   cursors: Record<string, string>
@@ -80,18 +78,12 @@ export function SidebarChatPicker() {
   const controllers = new Set<AbortController>()
   onCleanup(() => controllers.forEach((controller) => controller.abort()))
 
-  const query = createMemo(() => state().query.trim())
-
   // Expanding a section must not cause another server request.
   const request = createMemo(
-    () =>
-      connections().length
-        ? { target: target(), query: query(), page: state().page, revision: state().revision }
-        : undefined,
+    () => (connections().length ? { target: target(), page: state().page, revision: state().revision } : undefined),
     undefined,
     {
-      equals: (a, b) =>
-        a?.target === b?.target && a?.query === b?.query && a?.page === b?.page && a?.revision === b?.revision,
+      equals: (a, b) => a?.target === b?.target && a?.page === b?.page && a?.revision === b?.revision,
     },
   )
 
@@ -102,7 +94,7 @@ export function SidebarChatPicker() {
     const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(15000)])
     const before = previous.value
 
-    const append = before?.target === source.target && before.query === source.query && source.page === before.page + 1
+    const append = before?.target === source.target && source.page === before.page + 1
 
     const responses = await Promise.all(
       connections().map(async (connection) => {
@@ -115,7 +107,6 @@ export function SidebarChatPicker() {
             parentID: null,
             archived: false,
             order: "desc",
-            search: source.query || undefined,
             limit: 50,
             cursor,
           },
@@ -133,7 +124,6 @@ export function SidebarChatPicker() {
 
     return {
       target: source.target,
-      query: source.query,
       page: source.page,
       items: [
         ...new Map(
@@ -148,7 +138,7 @@ export function SidebarChatPicker() {
     }
   })
 
-  // Resource state owns the request lifecycle. Never suspend the sidebar while searching or paging.
+  // Resource state owns the request lifecycle. Never suspend the sidebar while paging.
   const loaded = () => (sessions.state === "ready" || sessions.state === "refreshing" ? sessions.latest : undefined)
   createEffect(() => {
     connections().forEach((connection) =>
@@ -201,13 +191,10 @@ export function SidebarChatPicker() {
   )
 
   const rows = createMemo<SidebarRow[]>(() => {
-    const search = query().toLowerCase()
-
     const saved: SidebarRow[] = (loaded()?.items ?? []).flatMap((item) => {
       const session = item.ctx.data.session.get(item.session.id) ?? item.session
       const label = sessionLabel(session)
 
-      if (search && !label.toLowerCase().includes(search)) return []
       const project = item.ctx.projects.forSession(session)
 
       return [
@@ -241,15 +228,6 @@ export function SidebarChatPicker() {
   })
 
   const standalone = createMemo(() => rows().filter((row) => !row.project))
-
-  const visibleProjects = createMemo(() =>
-    projects().filter(
-      (project) =>
-        !state().query.trim() ||
-        project.label.toLowerCase().includes(state().query.trim().toLowerCase()) ||
-        grouped().has(project.key),
-    ),
-  )
 
   const active = (row: SidebarRow) => {
     const current = route()
@@ -399,15 +377,6 @@ export function SidebarChatPicker() {
       data-scrollable
       class="[&_[data-slot=project-avatar-slot]]:hidden min-h-0 w-full flex-1 overflow-y-auto text-[13px] leading-[var(--line-height-base)] [app-region:no-drag]"
     >
-      <div class="mb-2">
-        <TextInput
-          aria-label={language.t("session.search.placeholder")}
-          placeholder={language.t("session.search.placeholder")}
-          leadingIcon={<Icon name="magnifying-glass" />}
-          value={state().query}
-          onInput={(event) => dispatch({ type: "query.changed", query: event.currentTarget.value })}
-        />
-      </div>
       <For each={["projects", "chats"] as const}>
         {(section) => (
           <section class="mb-1">
@@ -437,7 +406,7 @@ export function SidebarChatPicker() {
                 }
               >
                 <For
-                  each={visibleProjects()}
+                  each={projects()}
                   fallback={
                     <div class="px-3 py-1 text-v2-text-text-faint">{language.t("settings.projects.empty")}</div>
                   }

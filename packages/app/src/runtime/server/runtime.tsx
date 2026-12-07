@@ -370,10 +370,15 @@ function createServerController(
       .get({ location: { directory } })
       .then(async (location) => {
         await sync.project.refresh()
-        projects.restore(directory)
+        projects.restore(location.project.canonical)
         projects.touch(location.project.id)
 
-        return list().find((project) => project.id === location.project.id)
+        const project = list().find(
+          (project) =>
+            project.id === location.project.id && pathKey(project.worktree) === pathKey(location.project.canonical),
+        )
+
+        return { directory: location.directory, project }
       })
       .catch((error) => {
         showToast({

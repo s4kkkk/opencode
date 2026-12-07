@@ -89,7 +89,7 @@ export function useDeepLinks() {
 
     if (!ctx) return
     // A project that can't be added shows the server's error (`projects.add`); one that can opens in a new session.
-    const project = await ctx.projects.add(link.directory)
+    const project = (await ctx.projects.add(link.directory))?.project
 
     if (!project) return
 
