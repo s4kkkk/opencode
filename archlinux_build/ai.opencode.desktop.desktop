@@ -1,5 +1,5 @@
 [Desktop Entry]
-Name=OpenCode Custom
+Name=YAFO
 Comment=Open source AI coding agent with custom GUI changes
 Exec=opencode-desktop %U
 Terminal=false

@@ -853,6 +853,7 @@ export const dict = {
   "sidebar.bulk.sessions.confirm": "Delete the selected sessions ({{count}})?",
   "sidebar.bulk.projects.confirm": "Delete the selected projects ({{count}}) and all their sessions, including archived sessions? Files on disk will be kept.",
   "sidebar.browser.projects": "Projects",
+  "sidebar.browser.basedOn": "Based on OpenCode {{version}}",
   "sidebar.browser.chats": "Chats",
   "session.new.noProject": "No project",
   "session.new.noProject.cleanupFailed": "Session deleted, but its working folder could not be removed",

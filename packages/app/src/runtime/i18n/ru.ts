@@ -383,6 +383,7 @@ export const dict = {
   "sidebar.bulk.sessions.confirm": "Удалить выбранные сессии ({{count}})?",
   "sidebar.bulk.projects.confirm": "Удалить выбранные проекты ({{count}}) и все их сессии, включая архивные? Файлы на диске останутся.",
   "sidebar.browser.projects": "Проекты",
+  "sidebar.browser.basedOn": "Основано на OpenCode {{version}}",
   "sidebar.browser.chats": "Чаты",
   "session.new.project.search": "Поиск проектов",
   "session.new.project.add": "Добавить проект",

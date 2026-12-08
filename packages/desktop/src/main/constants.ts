@@ -7,7 +7,7 @@ export const CHANNEL: Channel = raw === "local" || raw === "dev" || raw === "bet
 
 export const VERSION = app.isPackaged ? app.getVersion() : (process.env.OPENCODE_VERSION ?? app.getVersion())
 
-export const APP_NAME = "OpenCode Custom"
+export const APP_NAME = "YAFO"
 
 export const APP_ID = "ai.opencode.desktop.custom"
 

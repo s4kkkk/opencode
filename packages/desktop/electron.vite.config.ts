@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process"
 import { defineConfig } from "electron-vite"
 import type { Plugin } from "vite"
 import { pickerPlugin } from "./script/picker"
@@ -11,6 +12,16 @@ function resolveChannel() {
   if (raw === "latest") return "prod"
 
   return "dev"
+}
+
+function resolveYafoCommit() {
+  if (process.env.YAFO_BUILD_COMMIT) return process.env.YAFO_BUILD_COMMIT
+
+  try {
+    return execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim()
+  } catch {
+    return ""
+  }
 }
 
 const appPlugin = (await import("@opencode/app/vite")).default
@@ -106,6 +117,7 @@ export default defineConfig(({ command }) => {
         bundledDev: true,
       },
       define: {
+        "import.meta.env.VITE_YAFO_BUILD_COMMIT": JSON.stringify(resolveYafoCommit()),
         "import.meta.env.OPENCODE_VERSION": JSON.stringify(process.env.OPENCODE_VERSION),
         "import.meta.env.VITE_OPENCODE_CHANNEL": JSON.stringify(channel),
         "import.meta.env.OPENCODE_TEST_ONBOARDING": JSON.stringify(

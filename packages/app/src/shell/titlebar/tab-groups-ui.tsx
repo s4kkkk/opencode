@@ -1230,9 +1230,23 @@ export function TabFilterInput(props: { trailing?: JSX.Element }) {
 }
 
 export function VerticalTabGroupsControls() {
+  const language = useLanguage()
+  const commit = import.meta.env.VITE_YAFO_BUILD_COMMIT
+
   return (
     <div class="mt-3 flex min-h-0 w-full flex-1 flex-col">
       <SidebarChatPicker />
+      <footer class="shrink-0 px-3 py-2 text-[10px] leading-4 text-v2-text-text-faint/60" title={commit || undefined}>
+        {language.t("sidebar.browser.basedOn", { version: "v2.4.5" })}
+        <Show when={commit}>
+          {(hash) => (
+            <>
+              {" "}
+              (<bdi class="font-mono">{hash().slice(0, 10)}</bdi>)
+            </>
+          )}
+        </Show>
+      </footer>
     </div>
   )
 }

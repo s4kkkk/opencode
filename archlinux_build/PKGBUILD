@@ -12,7 +12,7 @@ makedepends=('bun' 'git' 'nodejs' 'rsync')
 options=('!debug' '!strip')
 source=('opencode-desktop-custom.sh' 'ai.opencode.desktop.desktop')
 sha256sums=('082c72496bced1c6ab45a9acf3d64a4888ef93c5ae39e17a24c54454fd5cafad'
-            '6fc92a8f0f8b7ea44090d034dee625d70c17a3d32a08ec2850a0cb22b22c90e0')
+            '2b653fbe95cb2207ba64a5968fffe5782a75c14e1a8658f23a4093f4047f0aed')
 
 prepare() {
   # Patch an isolated copy so packaging never changes the development checkout.
@@ -43,6 +43,8 @@ build() {
   export OPENCODE_CHANNEL=prod
   export OPENCODE_VERSION="$pkgver"
   export OPENCODE_TARGET=linux-x64
+  export YAFO_BUILD_COMMIT
+  YAFO_BUILD_COMMIT="$(git -C "$startdir/.." rev-parse HEAD)" || return 1
 
   # Supply the installed CLI only for electron-builder's resource validation.
   # The final package contains a symlink, never a copy of the harness.
@@ -87,7 +89,7 @@ package() {
     "$pkgdir/usr/share/metainfo/ai.opencode.desktop.custom.metainfo.xml"
   sed -i \
     -e 's/ai\.opencode\.desktop/ai.opencode.desktop.custom/g' \
-    -e 's/<name>OpenCode<\/name>/<name>OpenCode Custom<\/name>/' \
+    -e 's/<name>OpenCode<\/name>/<name>YAFO<\/name>/' \
     "$pkgdir/usr/share/metainfo/ai.opencode.desktop.custom.metainfo.xml"
 
   local size
