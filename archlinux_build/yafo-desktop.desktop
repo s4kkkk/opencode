@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=YAFO
+Comment=YAFO desktop GUI for OpenCode
+Exec=yafo-desktop %U
+Terminal=false
+Type=Application
+Icon=yafo-desktop
+StartupWMClass=ai.opencode.desktop.custom
+Categories=Development;

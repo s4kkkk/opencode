@@ -13,6 +13,10 @@ export const fileHandlers = FileRpcs.toLayer(
     const handoff = yield* IpcPortHandoff
 
     const directories = new SessionDirectories(
+      path.join(app.getPath("appData"), "yafo-desktop", "session-workspaces"),
+    )
+
+    const legacyDirectories = new SessionDirectories(
       path.join(app.getPath("appData"), "opencode-desktop-custom", "session-workspaces"),
     )
 
@@ -23,7 +27,10 @@ export const fileHandlers = FileRpcs.toLayer(
     return FileRpcs.of({
       FilesCreateSessionDirectory: ({ id }) => Effect.tryPromise(() => directories.create(id)).pipe(Effect.orDie),
       FilesRemoveSessionDirectory: ({ directory }) =>
-        Effect.tryPromise(() => directories.remove(directory)).pipe(Effect.orDie),
+        Effect.tryPromise(async () => {
+          await directories.remove(directory)
+          await legacyDirectories.remove(directory)
+        }).pipe(Effect.orDie),
       FilesOpenDirectoryPicker: ({ options }) => files.openDirectoryPicker(options),
       FilesOpenFilePicker: ({ options }, context) =>
         files

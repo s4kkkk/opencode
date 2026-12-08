@@ -14,10 +14,16 @@ const session = (
     server: { connected: true, compatible: true, local: false, ...server },
   }) as SessionRef
 
-const chatDirectory = "/data/opencode-desktop-custom/session-workspaces/11111111-1111-4111-8111-111111111111"
+const chatDirectory = "/data/yafo-desktop/session-workspaces/11111111-1111-4111-8111-111111111111"
 
 test.each([
   ["a local chat without a project", session({ local: true }, true, chatDirectory), true, false],
+  [
+    "a local chat in a legacy workspace",
+    session({ local: true }, true, chatDirectory.replace("yafo-desktop", "opencode-desktop-custom")),
+    true,
+    false,
+  ],
   ["a connected, compatible server and a located session", session({}), true, true],
   ["a server that is not connected, or is reconnecting", session({ connected: false }), true, false],
   ["a server this app cannot talk to", session({ compatible: false }), true, false],
@@ -31,7 +37,7 @@ test.each([
 const grant = [
   { action: "browser", resource: "*", effect: "allow" },
   { action: "skill", resource: "browser", effect: "allow" },
-]
+] satisfies NonNullable<SessionUpdateInput["permissions"]>
 
 // SAFETY: `attachesUnopened` reads only these fields of a session, its server and that server's session data.
 const tab = (input: {
@@ -59,6 +65,11 @@ const tab = (input: {
 
 test.each([
   ["runs in a chat without a project", tab({ directory: chatDirectory }), false],
+  [
+    "runs in a legacy chat workspace",
+    tab({ directory: chatDirectory.replace("yafo-desktop", "opencode-desktop-custom") }),
+    false,
+  ],
   ["runs and no desktop has attached to it", tab({}), true],
   [
     "runs under rules that do not grant the browser",
@@ -81,11 +92,12 @@ test("revoking a chat browser grant preserves unrelated session permissions", as
     { action: "websearch", resource: "*", effect: "allow" },
     { action: "browser", resource: "*", effect: "deny" },
     { action: "skill", resource: "another-skill", effect: "allow" },
-  ]
+  ] satisfies NonNullable<SessionUpdateInput["permissions"]>
 
   const calls: SessionUpdateInput[] = []
 
   // SAFETY: this fixture implements the two client calls made by the revocation.
+  // oxlint-disable-next-line anti-slop/no-chained-type-assertions -- see SAFETY above
   const ref = {
     id: "ses_chat",
     server: {
@@ -98,7 +110,7 @@ test("revoking a chat browser grant preserves unrelated session permissions", as
         },
       },
     },
-  } as SessionRef
+  } as unknown as SessionRef
 
   await revokeChatBrowserGrant(ref, new AbortController().signal)
   expect(calls).toEqual([{ sessionID: "ses_chat", permissions: unrelated }])
