@@ -1,13 +1,14 @@
 # Maintainer: s4kkkk
 # Local-only recipe: build the adjacent checkout, including uncommitted changes.
 pkgname=yafo-desktop
-pkgver=2.4.5
-pkgrel=1
+pkgver=2.4.6
+pkgrel=2
+_opencodever=2.4.6
 pkgdesc='YAFO desktop GUI for the system OpenCode harness'
 arch=('x86_64')
 url='https://github.com/s4kkkk/opencode'
 license=('MIT')
-depends=('electron44' 'gcc-libs' 'glibc' 'opencode=2.4.5' 'sh')
+depends=('electron44' 'gcc-libs' 'glibc' "opencode=$_opencodever" 'sh')
 makedepends=('bun' 'git' 'nodejs' 'rsync')
 conflicts=('opencode-desktop-custom')
 replaces=('opencode-desktop-custom')
@@ -53,7 +54,7 @@ build() {
   bun script/copy-icons.ts prod
   bun script/copy-metainfo.ts prod
   install -m755 /usr/bin/opencode resources/opencode-cli
-  printf '%s\n' '2.4.5' > resources/opencode-cli.version
+  printf '%s\n' "$_opencodever" > resources/opencode-cli.version
   bunx electron-vite build
   bun -e 'import { verifyBundles } from "./script/verify-bundles.ts"; await verifyBundles("out")'
   find out -name '*.map' -delete

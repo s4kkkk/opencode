@@ -119,6 +119,7 @@ export const Variant = Schema.Struct({
 /**
  * Set on a model that is another model served faster or slower, such as "gpt-5.5-fast" for "gpt-5.5". Clients offer
  * it as a speed of that model instead of listing it.
+ * @deprecated Retained for YAFO desktop 2.4.5 compatibility; the 2.4.6 harness does not emit it.
  */
 export interface Speed extends Schema.Schema.Type<typeof Speed> {}
 export const Speed = Schema.Struct({
@@ -144,7 +145,7 @@ export const Info = Schema.Struct({
   ...Overlays,
   capabilities: Capabilities,
   variants: Schema.Array(Variant),
-  /** Experimental: may change without compatibility guarantees. */
+  /** @deprecated Retained for YAFO desktop 2.4.5 compatibility; the 2.4.6 harness does not emit it. */
   experimental: Schema.Struct({ speed: Speed.pipe(optional) }).pipe(optional),
   time: Schema.Struct({
     released: Schema.Finite,
