@@ -33,7 +33,23 @@ export type FatalRendererErrorLog = {
   os?: DesktopOS
 }
 
+export type ChatModePrompt = {
+  readonly providerID: string
+  readonly modelID: string
+  readonly system: string
+}
+
+export type ChatModeSettings = {
+  readonly system: string
+  readonly tools: readonly string[]
+  readonly overrides?: readonly ChatModePrompt[]
+}
+
+export type ChatModeConfiguration = { readonly current: ChatModeSettings; readonly defaults: ChatModeSettings }
+
 type PlatformBase = {
+  getChatModeSettings?(): Promise<ChatModeConfiguration>
+  saveChatModeSettings?(settings: ChatModeSettings): Promise<void>
   createSessionDirectory?(id: string): Promise<string>
   removeSessionDirectory?(directory: string): Promise<void>
   requestMicrophone?(): Promise<boolean>

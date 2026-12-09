@@ -1,3 +1,4 @@
+import type { ChatModeConfiguration, ChatModeSettings } from "@opencode/app/desktop"
 import type { DesktopMenuAction, DesktopZoomLevel } from "@opencode/app/desktop-menu"
 import type { DesktopNativeBundle } from "@opencode/app/i18n/desktop-native"
 import type { StorageSnapshot } from "../shared/ipc-transport"
@@ -15,6 +16,8 @@ import type {
 } from "../shared/ipc-contract"
 
 export type ElectronAPI = {
+  getChatModeSettings(): Promise<ChatModeConfiguration>
+  saveChatModeSettings(settings: ChatModeSettings): Promise<void>
   awaitInitialization(): Promise<ServerReadyData>
   reconnectService(signal?: AbortSignal): Promise<ServerReadyData>
   onSidecarChanged(cb: (data: ServerReadyData) => void): () => void

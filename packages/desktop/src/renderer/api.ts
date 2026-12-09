@@ -46,6 +46,8 @@ export const api: ElectronAPI = {
   onMenuCommand: (cb) => listen("MenuCommandTriggered", (event) => cb(event.id, event.accelerator)),
   onDeepLink: (cb) => listen("DeepLinkReceived", () => cb()),
 
+  getChatModeSettings: () => invoke("FilesGetChatModeSettings"),
+  saveChatModeSettings: (settings) => invoke("FilesSaveChatModeSettings", { settings }),
   createSessionDirectory: (id) => invoke("FilesCreateSessionDirectory", { id }),
   removeSessionDirectory: (directory) => invoke("FilesRemoveSessionDirectory", { directory }),
   openDirectoryPicker: (opts) => invoke("FilesOpenDirectoryPicker", { options: opts }).then(mutable),

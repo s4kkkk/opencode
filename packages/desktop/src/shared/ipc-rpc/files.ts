@@ -93,7 +93,27 @@ export const FilesRemoveSessionDirectory = Rpc.make("FilesRemoveSessionDirectory
   payload: { directory: Schema.String },
 })
 
+const ChatModeSettings = Schema.Struct({
+  system: Schema.String,
+  tools: Schema.Array(Schema.String),
+  overrides: Schema.optional(
+    Schema.Array(Schema.Struct({ providerID: Schema.String, modelID: Schema.String, system: Schema.String })),
+  ),
+})
+
+export const FilesGetChatModeSettings = Rpc.make("FilesGetChatModeSettings", {
+  success: Schema.Struct({ current: ChatModeSettings, defaults: ChatModeSettings }),
+  error: Schema.String,
+})
+
+export const FilesSaveChatModeSettings = Rpc.make("FilesSaveChatModeSettings", {
+  payload: { settings: ChatModeSettings },
+  error: Schema.String,
+})
+
 export const FileRpcs = RpcGroup.make(
+  FilesGetChatModeSettings,
+  FilesSaveChatModeSettings,
   FilesCreateSessionDirectory,
   FilesRemoveSessionDirectory,
   FilesOpenDirectoryPicker,

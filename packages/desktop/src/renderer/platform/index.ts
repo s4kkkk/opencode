@@ -21,6 +21,8 @@ export function createDesktopPlatform(api: ElectronAPI, windowState: DesktopWind
 
   return {
     platform: "desktop",
+    getChatModeSettings: () => api.getChatModeSettings(),
+    saveChatModeSettings: (settings) => api.saveChatModeSettings(settings),
     createSessionDirectory: (id) => api.createSessionDirectory(id),
     removeSessionDirectory: (directory) => api.removeSessionDirectory(directory),
     os,

@@ -15,6 +15,7 @@ import { experimentalSettingsAvailable, SettingsExperimental } from "./experimen
 import { SettingsKeybinds } from "./keybinds/keybinds"
 import { SettingsNotifications } from "./notifications/notifications"
 import { SettingsProviders } from "./providers/providers"
+import { SettingsChatMode, SettingsChatModeCatalog } from "./chat-mode/chat-mode"
 import { SettingsModels } from "./models/models"
 import { SettingsServerGeneral, SettingsServerList } from "./servers/servers"
 import { SettingsServerSwitcher } from "./servers/switcher"
@@ -40,6 +41,7 @@ const rootClientTabs = [
   { value: "general", icon: pageIcons.general, label: "settings.tab.preferences" },
   { value: "appearance", icon: pageIcons.appearance, label: "settings.general.section.appearance" },
   { value: "notifications", icon: pageIcons.notifications, label: "settings.tab.notifications" },
+  { value: "chat-mode", icon: pageIcons["chat-mode"], label: "settings.chatMode.title" },
   { value: "shortcuts", icon: pageIcons.shortcuts, label: "settings.tab.shortcuts" },
 ] as const
 
@@ -208,7 +210,13 @@ function RootSettings() {
 
   const groups = createMemo<SettingsNavGroup[]>(() =>
     [
-      { items: rootClientTabs.map((item) => ({ ...item, label: language.t(item.label) })) },
+      {
+        items: rootClientTabs.flatMap((item) =>
+          item.value === "chat-mode" && !platform.getChatModeSettings
+            ? []
+            : [{ ...item, label: language.t(item.label) }],
+        ),
+      },
       {
         items: [
           ...serverTabs.map((item) => ({
@@ -263,6 +271,15 @@ function RootSettings() {
       </SettingsPanel>
       <SettingsPanel value="shortcuts">
         <SettingsKeybinds active={surface.view().tab === "shortcuts"} />
+      </SettingsPanel>
+      <SettingsPanel value="chat-mode">
+        <Show when={reachable()} keyed fallback={<SettingsChatMode active={surface.view().tab === "chat-mode"} />}>
+          {(server) => (
+            <SettingsServerDataScope server={server}>
+              <SettingsChatModeCatalog active={surface.view().tab === "chat-mode"} />
+            </SettingsServerDataScope>
+          )}
+        </Show>
       </SettingsPanel>
       <PluginSettingsPages />
       <SettingsPanel value="experimental">

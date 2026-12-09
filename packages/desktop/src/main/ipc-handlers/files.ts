@@ -1,6 +1,6 @@
 import { app } from "electron"
 import path from "node:path"
-import { SessionDirectories } from "../session-directories"
+import { chatModeDefaults, SessionDirectories } from "../session-directories"
 import { Effect } from "effect"
 import { FileRpcs } from "../../shared/ipc-rpc"
 import { DesktopFiles, openExternalURL } from "../files"
@@ -12,9 +12,7 @@ export const fileHandlers = FileRpcs.toLayer(
     const files = yield* DesktopFiles.Service
     const handoff = yield* IpcPortHandoff
 
-    const directories = new SessionDirectories(
-      path.join(app.getPath("appData"), "yafo-desktop", "session-workspaces"),
-    )
+    const directories = new SessionDirectories(path.join(app.getPath("appData"), "yafo-desktop", "session-workspaces"))
 
     const legacyDirectories = new SessionDirectories(
       path.join(app.getPath("appData"), "opencode-desktop-custom", "session-workspaces"),
@@ -25,6 +23,20 @@ export const fileHandlers = FileRpcs.toLayer(
     )
 
     return FileRpcs.of({
+      FilesGetChatModeSettings: () =>
+        Effect.tryPromise({
+          try: async () => ({ current: await directories.settings(), defaults: chatModeDefaults }),
+          catch: String,
+        }),
+      FilesSaveChatModeSettings: ({ settings }) =>
+        Effect.tryPromise({
+          try: async () => {
+            await directories.saveSettings(settings)
+            // Existing chats keep their old directories, so update their inherited configuration too.
+            await legacyDirectories.saveSettings(settings)
+          },
+          catch: String,
+        }),
       FilesCreateSessionDirectory: ({ id }) => Effect.tryPromise(() => directories.create(id)).pipe(Effect.orDie),
       FilesRemoveSessionDirectory: ({ directory }) =>
         Effect.tryPromise(async () => {

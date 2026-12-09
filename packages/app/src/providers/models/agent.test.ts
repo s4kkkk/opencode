@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test"
-import { hasCustomAgent, resolveAgent } from "./agent"
+import { chatModelAgent } from "@opencode/gui-plugins/projectless"
+import { hasCustomAgent, resolveAgent, resolveChatAgent } from "./agent"
 
 test("hasCustomAgent detects only explicitly custom agents", () => {
   expect(hasCustomAgent([{ native: true }, { native: false }])).toBe(true)
@@ -22,4 +23,18 @@ const rows: { name: string; agents: { name: string }[]; requested?: string; expe
 
 test.each(rows)("resolveAgent uses $name", (row) => {
   expect(resolveAgent(row.agents, row.requested)?.name).toBe(row.expected)
+})
+
+test("chat prompts follow the exact provider and model, with the common agent as fallback", () => {
+  const model = { providerID: "openai", modelID: "gpt-6.2" }
+  const other = { providerID: "gateway", modelID: "gpt-6.2" }
+  const common = { name: "opencode-desktop-chat" }
+  const custom = { name: chatModelAgent(model) }
+  const gateway = { name: chatModelAgent(other) }
+  const items = [common, custom, gateway, { name: "build" }]
+  expect(resolveChatAgent(items, model)).toBe(custom)
+  expect(resolveChatAgent(items, other)).toBe(gateway)
+  expect(resolveChatAgent(items, { ...model, modelID: "other" })).toBe(common)
+  expect(resolveChatAgent(items)).toBe(common)
+  expect(resolveChatAgent([common], model)).toBe(common)
 })

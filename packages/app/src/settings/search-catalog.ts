@@ -16,6 +16,7 @@ type Entry<Tab> = {
 }
 
 export const clientSettings: Entry<SettingsRootTab>[] = [
+  { tab: "chat-mode", label: "settings.chatMode.title", available: "desktop", keywords: "chat prompt tools permissions режим чата промпт инструменты" },
   { tab: "general", label: "settings.tab.preferences" },
   {
     tab: "general",

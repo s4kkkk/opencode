@@ -1,4 +1,31 @@
 export const dict = {
+  "settings.chatMode.commonPrompt": "Общий промпт",
+  "settings.chatMode.exceptions": "Промпты для отдельных моделей",
+  "settings.chatMode.noExceptions": "Все модели используют общий промпт.",
+  "settings.chatMode.addException": "Добавить промпт для моделей",
+  "settings.chatMode.dialogHint": "Выберите одну или несколько моделей. Примените изменения, затем сохраните настройки чата. Снимите выбор, чтобы вернуть общий промпт.",
+  "settings.chatMode.apply": "Применить",
+
+  "settings.chatMode.description": "Настройте промпты и инструменты для чатов без проекта.",
+  "settings.chatMode.allModels": "Все модели (по умолчанию)",
+  "settings.chatMode.chooseModels": "Выбрать модели",
+  "settings.chatMode.findModels": "Найти модель",
+  "settings.chatMode.customPrompt": "Свой промпт",
+  "settings.chatMode.inheritedPrompt": "Общий промпт",
+  "settings.chatMode.allHint": "Модели используют этот промпт, если для них не задан индивидуальный.",
+  "settings.chatMode.selectedHint": "Показан промпт первой выбранной модели. Изменения применяются ко всем выбранным.",
+  "settings.chatMode.useCommon": "Использовать общий промпт",
+  "settings.chatMode.toolsDescription": "Разрешения инструментов общие для всех моделей в режиме чата. Доступность также зависит от модели и сервера. Встроенный браузер управляется отдельно.",
+
+  "settings.chatMode.title": "Режим чата",
+  "settings.chatMode.prompt": "Системный промпт",
+  "settings.chatMode.tools": "Разрешённые инструменты",
+  "settings.chatMode.reset": "Восстановить настройки по умолчанию",
+  "settings.chatMode.saved": "Сохранено. Изменения применяются к следующим запросам в чатах.",
+  "settings.chatMode.loadError": "Не удалось загрузить настройки чата. Откройте раздел повторно.",
+  "settings.chatMode.saveError":
+    "Не удалось сохранить настройки чата. Изменения сохранены в редакторе; попробуйте ещё раз.",
+
   "automations.title": "Автоматизации",
   "session.copy": "Копировать",
   "session.copy.id": "Идентификатор сессии",

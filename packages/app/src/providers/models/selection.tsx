@@ -12,7 +12,7 @@ import { retryCatalog } from "@/providers/catalog/retry"
 import { Persist, persisted } from "@/runtime/persistence/storage"
 import { Persistence } from "@/runtime/persistence/schema"
 import { usePlatform, type Platform } from "@/runtime/platform/platform"
-import { hasCustomAgent, resolveAgent } from "./agent"
+import { hasCustomAgent, resolveAgent, resolveChatAgent } from "./agent"
 import {
   createModelSelectionState,
   editSelection,
@@ -444,8 +444,12 @@ export const { use: useLocal, provider: LocalProvider } = createSimpleContext({
       list,
       projectless,
       visible: agentsVisible,
-      current() {
-        if (projectless()) return list()[0]
+      current(): ReturnType<typeof list>[number] | undefined {
+        if (projectless())
+          return resolveChatAgent(
+            normalizeAgentList(data.location.agent.list({ directory: sdk().directory }) ?? []),
+            key(),
+          )
 
         return pickAgent(scope()?.agent ?? durable()?.agent ?? (agentsVisible() ? list()[0]?.name : "build"))
       },
@@ -492,7 +496,10 @@ export const { use: useLocal, provider: LocalProvider } = createSimpleContext({
       if (!configuredModel.ready()) return
 
       // Catalog availability must not replace a user's choice with a default on the next submission.
-      return selectChosenModel(scope(), durable(), modelAgent()) ?? firstModel(() => agent.current()?.model, fallback)
+      return (
+        selectChosenModel(scope(), durable(), modelAgent()) ??
+        firstModel(() => (projectless() ? list()[0]?.model : agent.current()?.model), fallback)
+      )
     })
 
     const current = createMemo(() => {

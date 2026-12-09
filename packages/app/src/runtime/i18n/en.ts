@@ -1,6 +1,32 @@
 import { DESKTOP_NATIVE_ENGLISH } from "./desktop-native"
 
 export const dict = {
+  "settings.chatMode.commonPrompt": "Common prompt",
+  "settings.chatMode.exceptions": "Model prompts",
+  "settings.chatMode.noExceptions": "All models use the common prompt.",
+  "settings.chatMode.addException": "Add a model prompt",
+  "settings.chatMode.dialogHint": "Choose one or more models. Apply the changes, then save chat settings. Clear the selection to restore the common prompt.",
+  "settings.chatMode.apply": "Apply",
+
+  "settings.chatMode.description": "Configure prompts and tools for chats without a project.",
+  "settings.chatMode.allModels": "All models (default)",
+  "settings.chatMode.chooseModels": "Choose models",
+  "settings.chatMode.findModels": "Find a model",
+  "settings.chatMode.customPrompt": "Custom prompt",
+  "settings.chatMode.inheritedPrompt": "Uses the common prompt",
+  "settings.chatMode.allHint": "Models use this prompt unless they have an individual override.",
+  "settings.chatMode.selectedHint": "Shows the first selected model’s prompt. Editing applies the text to every selected model.",
+  "settings.chatMode.useCommon": "Use common prompt",
+  "settings.chatMode.toolsDescription": "Tool permissions apply to all models in chat mode. Availability also depends on the model and server. The desktop browser is managed separately.",
+
+  "settings.chatMode.title": "Chat mode",
+  "settings.chatMode.prompt": "System prompt",
+  "settings.chatMode.tools": "Allowed tools",
+  "settings.chatMode.reset": "Restore defaults",
+  "settings.chatMode.saved": "Saved. Changes apply to subsequent chat requests.",
+  "settings.chatMode.loadError": "Could not load chat settings. Reopen this page to try again.",
+  "settings.chatMode.saveError": "Could not save chat settings. Your changes are still here; try saving again.",
+
   "experiment.voiceCalls": "Voice calls",
   "automations.title": "Automations",
   "automations.new": "New automation",

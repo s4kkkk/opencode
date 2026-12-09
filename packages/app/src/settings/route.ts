@@ -2,6 +2,7 @@ import { canHoldProjectRoute, type SettingsServerAvailability } from "./servers/
 
 export type SettingsRootTab =
   | "general"
+  | "chat-mode"
   | "appearance"
   | "notifications"
   | "shortcuts"
@@ -47,6 +48,7 @@ export type SettingsTransientView = Pick<SettingsView, "target" | "searchActivat
 
 const rootTabs: Record<SettingsRootTab, true> = {
   general: true,
+  "chat-mode": true,
   appearance: true,
   notifications: true,
   shortcuts: true,
