@@ -15,7 +15,8 @@ import { ServerConnection, useServers } from "@/runtime/server/registry"
 import { useGlobal, type ServerCtx } from "@/runtime/server/runtime"
 import type { Project } from "@/runtime/server/types"
 import { projectSettingsKey, useSettings } from "@/settings/model"
-import { sessionStatus } from "@/shell/layout/project-avatar-state"
+import { projectBusy, sessionStatus } from "@/shell/layout/project-avatar-state"
+import { RunningDot } from "@/shell/layout/running-dot"
 import { ProjectIcon } from "@/shell/layout/project-icon"
 import { createProjectSessionActions } from "@/shell/tabs/project-sessions"
 import { tabKey, useTabs, type SessionTab, type Tab } from "@/shell/tabs/tabs"
@@ -561,6 +562,21 @@ export function SidebarCustomized(props: {
 
     const project = () => (group().kind === "project" ? projectLabels().get(group().id) : undefined)
 
+    const working = createMemo(() => {
+      if (group().kind !== "project") return false
+
+      return connected().some((conn) => {
+        const server = ServerConnection.key(conn)
+        const ctx = ctxOf(server)
+
+        return (
+          !!ctx &&
+          (!group().server || group().server === server) &&
+          projectBusy(ctx, (session) => ctx.projects.forSession(session)?.id === group().id)
+        )
+      })
+    })
+
     const label = () => {
       if (group().kind === "server") {
         const conn = connOf(group().id)
@@ -629,6 +645,9 @@ export function SidebarCustomized(props: {
           <span class="min-w-0 flex-1 truncate" dir="auto">
             {label()}
           </span>
+          <Show when={working()}>
+            <RunningDot />
+          </Show>
         </button>
         <span class="relative flex size-5 shrink-0 items-center justify-center">
           <Show when={group().collapsed && group().open > 0}>

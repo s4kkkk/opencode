@@ -155,3 +155,11 @@ export function sessionBusy(data: ServerData, sessionId: string) {
     data.session.pending.list(sessionId).some((item) => item.type !== "synthetic")
   )
 }
+
+export function projectBusy(ctx: ServerCtx, matches: (session: SessionInfo) => boolean) {
+  return ctx.data.session.active().some((id) => {
+    const session = ctx.data.session.get(id)
+
+    return session !== undefined && matches(session)
+  })
+}

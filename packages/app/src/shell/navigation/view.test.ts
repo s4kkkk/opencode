@@ -144,6 +144,33 @@ describe("navigationView", () => {
     all.forEach((item) => expect(item.more).toBe(0))
   })
 
+  test("a collapsed project shows activity and reveals its older running session when expanded", () => {
+    const id = `project:${key("app")}`
+
+    const remote = `project:${key("app", REMOTE)}`
+
+    const sessions = replace(
+      session("active", { activity: NOW - 10 * day, status: "working" }),
+      session("remote", { server: REMOTE }),
+    )
+
+    const settings = { groupBy: "project", show: "week" } as const
+
+    const closed = view(
+      { sessions, view: { filters: EMPTY_FILTERS, collapsed: { [id]: true }, expanded: {} } },
+      settings,
+    )
+
+    expect(section(closed.sections, id)?.projectWorking).toBe(true)
+    expect(section(closed.sections, id)?.rows).toEqual([])
+    expect(section(closed.sections, remote)?.projectWorking).toBe(false)
+
+    const open = section(view({ sessions }, settings).sections, id)
+
+    expect(open?.rows.find((row) => row.key === key("active"))).toMatchObject({ status: "working" })
+    expect(section(view({}, settings).sections, id)?.projectWorking).toBe(false)
+  })
+
   test("Show defaults to the last 7 days", () => {
     const result = view({}, { groupBy: "none" })
 

@@ -1,6 +1,5 @@
 import { createMemo, createSignal, For, onMount, Show, type JSX } from "solid-js"
 import type { SessionInfo } from "@opencode/client/promise"
-import { ActivityRing } from "@opencode/ui/activity-ring"
 import { useDialog } from "@opencode/ui/context/dialog"
 import { Icon } from "@opencode/ui/icon"
 import { Menu } from "@opencode/ui/menu"
@@ -613,20 +612,14 @@ function Meta(props: { icon: string; text: string; form: "icon" | "name"; keep?:
 }
 
 const dotColor = (status: Status) => ({
+  "bg-v2-state-fg-info forced-colors:bg-[CanvasText]": status === "working",
   "bg-v2-state-fg-warning": status === "approval" || status === "question",
   "bg-v2-state-fg-danger": status === "failed",
   "bg-v2-background-bg-accent": status === "unread",
 })
 
 function StatusMark(props: { status: Status }) {
-  return (
-    <Show
-      when={props.status === "working"}
-      fallback={<span aria-hidden="true" class="size-[7px] shrink-0 rounded-full" classList={dotColor(props.status)} />}
-    >
-      <ActivityRing class="shrink-0 text-v2-icon-icon-muted" />
-    </Show>
-  )
+  return <span aria-hidden="true" class="size-[7px] shrink-0 rounded-full" classList={dotColor(props.status)} />
 }
 
 /** An inline name field: Enter or leaving it saves, Escape cancels. */

@@ -293,6 +293,7 @@ export type Section = {
   more: number
   /** What a collapsed section hides: a request outranks unread. */
   hiddenMark: "attention" | "unread" | undefined
+  projectWorking?: boolean
 }
 
 export type ListView = {

@@ -1,3 +1,4 @@
+import { RunningDot } from "@/shell/layout/running-dot"
 import {
   createEffect,
   createMemo,
@@ -482,6 +483,7 @@ function SectionView(props: {
               collapsible={props.section.collapsible}
               collapsed={props.section.collapsed}
               mark={props.section.collapsed ? props.section.hiddenMark : undefined}
+              working={props.section.projectWorking}
               menu={hasMenu() ? groupMenu : undefined}
               renaming={renaming()}
               onToggle={props.onToggle}
@@ -558,6 +560,7 @@ function SectionHeader(props: {
   collapsible: boolean
   collapsed: boolean
   mark: "attention" | "unread" | undefined
+  working?: boolean
   /** The header's menu items, for its options button and its context menu. */
   menu?: () => JSX.Element
   /** Keeps focus off the header while its rename field takes over. */
@@ -606,6 +609,9 @@ function SectionHeader(props: {
           </span>
           <Show when={props.count !== undefined}>
             <span class="shrink-0 font-normal text-v2-text-text-faint tabular-nums">{props.count}</span>
+          </Show>
+          <Show when={props.working}>
+            <RunningDot />
           </Show>
           <Icon
             name="fill-triangle-down"

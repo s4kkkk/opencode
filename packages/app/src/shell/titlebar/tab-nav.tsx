@@ -597,7 +597,9 @@ export function TabNavItem(
 
       <div data-slot="tab-close" classList={{ "pointer-events-none": !actions }}>
         <span data-slot="tab-status" aria-hidden="true">
-          <ActivityRing data-mark="busy" />
+          <Show when={props.orientation === "vertical"} fallback={<ActivityRing data-mark="busy" />}>
+            <span data-mark="busy" data-slot="tab-status-dot" />
+          </Show>
           <span data-mark="attention" data-slot="tab-status-dot" />
           <span data-mark="unread" data-slot="tab-status-dot" />
           <span data-mark="failed" data-slot="tab-status-dot" />

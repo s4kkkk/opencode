@@ -28,7 +28,8 @@ import { useSessionTitleRegenerator } from "@/session/commands/regenerate-title"
 import { SessionCopyMenu } from "@/session/session-copy-menu"
 import { SessionReadMenuItem } from "@/session/session-read-menu-item"
 import { errorMessage } from "@/shell/layout/helpers"
-import { sessionStatus, useSessionTabAvatarState } from "@/shell/layout/project-avatar-state"
+import { projectBusy, sessionStatus, useSessionTabAvatarState } from "@/shell/layout/project-avatar-state"
+import { RunningDot } from "@/shell/layout/running-dot"
 import { projectSettingsKey, useSettings } from "@/settings/model"
 import { pathKey } from "@/workspaces/path-key"
 import { showToast } from "@/shell/notifications/toast"
@@ -679,6 +680,21 @@ export function RecentSessions(
     if (statuses.includes("unread")) return "unread"
   }
 
+  const projectWorking = (group: RecentGroup<RecentViewRow & { item: RecentSession }>) => {
+    if (arrangement().groupBy !== "project" || group.id === NO_PROJECT) return false
+    const item = group.rows[0]?.item
+    const ctx = item && ctxOf(item)
+
+    return (
+      !!ctx &&
+      projectBusy(ctx, (session) => {
+        const project = ctx.projects.forSession(session)
+
+        return !!project && `${item.server}\u0000${pathKey(project.worktree)}` === group.id
+      })
+    )
+  }
+
   const toggleGroup = (key: string) =>
     setArrangement("collapsed", (current) =>
       current.includes(key) ? current.filter((entry) => entry !== key) : [...current, key],
@@ -1087,6 +1103,7 @@ export function RecentSessions(
                       collapsible={arrangement().groupBy !== "none"}
                       collapsed={collapsed(group())}
                       mark={hiddenMark(group())}
+                      working={projectWorking(group())}
                       hoverReveal={settings.appearance.navigationPrototype()}
                       onToggle={() => toggleGroup(group().key)}
                       menu={
@@ -1180,6 +1197,7 @@ function GroupHeader(props: {
   collapsible: boolean
   collapsed: boolean
   mark: "attention" | "unread" | undefined
+  working: boolean
   /** Shows the chevron only on hover or focus (Consolidated). */
   hoverReveal: boolean
   onToggle: () => void
@@ -1208,6 +1226,9 @@ function GroupHeader(props: {
           <span class="min-w-0 truncate">{props.label}</span>
           <Show when={props.count !== undefined}>
             <span class="shrink-0 font-normal text-v2-text-text-faint tabular-nums">{props.count}</span>
+          </Show>
+          <Show when={props.working}>
+            <RunningDot />
           </Show>
           <Show when={props.mark}>
             {(value) => (

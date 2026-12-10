@@ -1,7 +1,6 @@
 import { createMemo, createSignal, onCleanup, Show, untrack, type JSX } from "solid-js"
 import { useQueryClient } from "@tanstack/solid-query"
 import type { SessionInfo } from "@opencode/client/promise"
-import { ActivityRing } from "@opencode/ui/activity-ring"
 import { Button } from "@opencode/ui/button"
 import { useDialog, useDialogLayer } from "@opencode/ui/context/dialog"
 import { Dialog, DialogBody, DialogFooter, DialogHeader, DialogTitleGroup } from "@opencode/ui/dialog"
@@ -12,6 +11,7 @@ import { useLanguage } from "@/runtime/i18n/language"
 import { ServerConnection } from "@/runtime/server/registry"
 import { useGlobal } from "@/runtime/server/runtime"
 import { useSessionTabAvatarState } from "@/shell/layout/project-avatar-state"
+import { RunningDot } from "@/shell/layout/running-dot"
 import { errorMessage } from "@/shell/layout/helpers"
 import { showToast } from "@/shell/notifications/toast"
 import { sessionTreeIDs } from "@/session/requests/session-request-tree"
@@ -183,7 +183,7 @@ export function ProjectSessionRow(props: {
               </Show>
             }
           >
-            <ActivityRing width={14} height={14} />
+            <RunningDot />
           </Show>
         </span>
       </Menu.Context.Trigger>

@@ -8,7 +8,8 @@ import { Persist, persisted } from "@/runtime/persistence/storage"
 import { ServerConnection, useServers } from "@/runtime/server/registry"
 import { useGlobal } from "@/runtime/server/runtime"
 import { useSettings } from "@/settings/model"
-import { useSessionTabAvatarState } from "@/shell/layout/project-avatar-state"
+import { projectBusy, useSessionTabAvatarState } from "@/shell/layout/project-avatar-state"
+import { RunningDot } from "@/shell/layout/running-dot"
 import { ProjectIcon } from "@/shell/layout/project-icon"
 import { tabKey, useTabs, type Tab } from "@/shell/tabs/tabs"
 import { autoTabGroups, groupedTabOrder } from "./auto-tab-groups"
@@ -83,6 +84,15 @@ export function createAutoTabSections(input: {
   function GroupHeader(props: { groupKey: string }) {
     const group = () => groupByKey().get(props.groupKey)
 
+    const working = createMemo(() => {
+      const value = group()
+
+      if (value?.kind !== "project" || !value.server) return false
+      const ctx = global.serverCtx(value.server)
+
+      return !!ctx && projectBusy(ctx, (session) => ctx.projects.forSession(session)?.id === value.project)
+    })
+
     const project = () => {
       const value = group()
 
@@ -121,7 +131,7 @@ export function createAutoTabSections(input: {
     const status = () => {
       const all = statuses().flatMap((value) => (value ? [value] : []))
 
-      if (all.some((value) => value.loading())) return "busy"
+      if (group()?.kind !== "project" && all.some((value) => value.loading())) return "busy"
 
       if (all.some((value) => value.attention())) return "attention"
 
@@ -154,6 +164,9 @@ export function createAutoTabSections(input: {
             </span>
             <Show when={tag()}>
               {(text) => <span class="min-w-0 shrink-[2] truncate text-v2-text-text-faint">{text()}</span>}
+            </Show>
+            <Show when={working()}>
+              <RunningDot />
             </Show>
             <Show when={value().collapsed ? status() : undefined}>
               {(mark) => (

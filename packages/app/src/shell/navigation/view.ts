@@ -23,6 +23,7 @@ import {
  * Archived, each newest activity first. With Subagents off, children never show and their root carries their
  * requests; with it on, they nest under it. Show limits the ungrouped list, or each headed
  * group when grouped; rows that need you, the selected row and the parents they nest under always show.
+ * Project sections also keep running sessions visible past the Show limit.
  */
 export function navigationView(input: ViewInput, settings: NavigationSettings): ListView {
   const sessions = new Map(input.sessions.map((session) => [session.key, session]))
@@ -186,9 +187,23 @@ export function navigationView(input: ViewInput, settings: NavigationSettings): 
     ),
   ]
 
-  const sections = specs.flatMap((item) =>
-    item.entries.length > 0 || item.heading?.type === "group" ? [finish(item, input, settings)] : [],
+  const workingProjects = new Set(
+    input.sessions.flatMap((session) =>
+      session.status === "working" && session.projectID !== undefined
+        ? [navigationKey(session.server, session.projectID)]
+        : [],
+    ),
   )
+
+  const sections = specs.flatMap((item) => {
+    if (item.entries.length === 0 && item.heading?.type !== "group") return []
+    const section = finish(item, input, settings)
+    const heading = section.heading
+
+    return heading?.type === "project" && heading.projectID !== undefined
+      ? [{ ...section, projectWorking: workingProjects.has(navigationKey(heading.server, heading.projectID)) }]
+      : [section]
+  })
 
   const base = input.sessions.filter((session) => listed(session) && (active(session) || settings.archived))
 
@@ -456,7 +471,7 @@ function finish(item: Spec, input: ViewInput, settings: NavigationSettings): Sec
   }
 }
 
-/** The rows the limit allows, plus every row that needs you or is selected, each with the parents it nests under. */
+/** The rows the limit allows and those kept visible, each with the parents it nests under. */
 function limited(item: Spec, input: ViewInput, settings: NavigationSettings) {
   const limit = sectionLimit(item, input, settings)
 
@@ -474,7 +489,11 @@ function limited(item: Spec, input: ViewInput, settings: NavigationSettings) {
 
   const keep = new Set(
     item.entries.flatMap((entry, index) =>
-      (index < limit.count && fresh(entry.row)) || forced(entry.row) ? lineage(entry.row.key) : [],
+      (index < limit.count && fresh(entry.row)) ||
+      forced(entry.row) ||
+      (item.heading?.type === "project" && entry.row.kind === "session" && entry.row.status === "working")
+        ? lineage(entry.row.key)
+        : [],
     ),
   )
 

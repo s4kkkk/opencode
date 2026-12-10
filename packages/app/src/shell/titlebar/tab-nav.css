@@ -29,6 +29,16 @@
   background: var(--v2-state-fg-danger);
 }
 
+[data-titlebar-tab] [data-slot="tab-status-dot"][data-mark="busy"] {
+  background: var(--v2-state-fg-info);
+}
+
+@media (forced-colors: active) {
+  [data-titlebar-tab] [data-slot="tab-status-dot"][data-mark="busy"] {
+    background: CanvasText;
+  }
+}
+
 [data-titlebar-tab] [data-slot="tab-avatar-unread-dot"] {
   position: absolute;
   display: none;

@@ -12,6 +12,8 @@ import { useLanguage } from "@/runtime/i18n/language"
 import { Persist, persisted } from "@/runtime/persistence/storage"
 import { ServerConnection, useServers } from "@/runtime/server/registry"
 import { useGlobal } from "@/runtime/server/runtime"
+import { projectBusy } from "@/shell/layout/project-avatar-state"
+import { RunningDot } from "@/shell/layout/running-dot"
 import { useSettings } from "@/settings/model"
 import { tabKey, useTabs, type Tab } from "@/shell/tabs/tabs"
 import {
@@ -1013,6 +1015,22 @@ function TabGroupHeaderLookup(props: { groupKey: string }) {
 export function TabGroupHeader(props: { group: ComputedTabGroup }) {
   const tabGroups = useTabGroups()
   const language = useLanguage()
+  const global = useGlobal()
+
+  const working = createMemo(() => {
+    if (props.group.kind !== "project") return false
+    const key = props.group.key.slice("project:".length)
+
+    return global.servers.list().some((conn) => {
+      const ctx = global.serverCtx(ServerConnection.key(conn))
+
+      return (
+        !!ctx &&
+        projectBusy(ctx, (session) => (ctx.projects.forSession(session)?.id ?? session.location.directory) === key)
+      )
+    })
+  })
+
   const [menu, setMenu] = createStore({ open: false })
   const count = () => props.group.allTabs.length
   const shiftY = () => tabGroups.headerShiftY(props.group.key)
@@ -1042,6 +1060,9 @@ export function TabGroupHeader(props: { group: ComputedTabGroup }) {
             {props.group.name}
           </span>
         </span>
+        <Show when={working()}>
+          <RunningDot />
+        </Show>
         <Show when={props.group.collapsed && count() > 0}>
           <span class="shrink-0 text-[11px] leading-[var(--line-height-compact)] text-v2-text-text-faint">
             {count()}
