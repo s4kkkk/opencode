@@ -1,0 +1,24 @@
+# Paths relative to the repository root, one literal path per line.
+# These trees are restored exactly from main before the harness update.
+# Shared APIs, schemas, locale utilities, TUI packages, root package.json and
+# bun.lock are intentionally merged and need compatibility review.
+
+# YAFO interface and desktop runtime
+packages/app
+packages/desktop
+packages/gui-plugins
+packages/session-ui
+packages/ui
+packages/plugin/src/gui
+packages/plugin-browser
+
+# Presentation, rendering and GUI development tools
+packages/patchmark
+packages/nav-menus
+packages/lab
+
+# YAFO packaging and update workflow
+archlinux_build
+Makefile
+script/upstream-update.sh
+upstream-protected-paths.txt

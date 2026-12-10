@@ -1,8 +1,9 @@
 .DEFAULT_GOAL := help
 
 OPENCODE ?= opencode
+export VERSION
 
-.PHONY: help desktop-dev desktop-system archlinux-pkg archlinux-pkg-install
+.PHONY: help desktop-dev desktop-system archlinux-pkg archlinux-pkg-install upstream-update
 
 help:
 	@printf '%s\n' \
@@ -10,6 +11,7 @@ help:
 	  'make desktop-system  Build/watch the GUI and use the installed OpenCode service.' \
 	  'make archlinux-pkg   Build the custom Arch package from this checkout.' \
 	  'make archlinux-pkg-install  Build and install the custom Arch package.' \
+	  'VERSION=2.5.0 make upstream-update  Prepare a harness merge with the YAFO GUI preserved.' \
 	  'Override the installed CLI with OPENCODE=/absolute/path/to/opencode.' \
 	  'For desktop-dev/system, first run bun install --frozen-lockfile.'
 
@@ -50,3 +52,7 @@ archlinux-pkg:
 
 archlinux-pkg-install:
 	cd archlinux_build && makepkg --syncdeps --force --install
+
+# Leaves the update branch in an uncommitted merge for compatibility review.
+upstream-update:
+	@bash script/upstream-update.sh
