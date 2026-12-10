@@ -7,6 +7,8 @@ import { Dialog, DialogFooter, DialogHeader, DialogTitleGroup } from "@opencode/
 import { useSettingsSurface } from "@/settings/surface"
 import { showToast } from "@/shell/notifications/toast"
 import { errorMessage } from "@/shell/layout/helpers"
+import { projectBusy, useSessionTabAvatarState } from "@/shell/layout/project-avatar-state"
+import { RunningDot } from "@/shell/layout/running-dot"
 import { sessionTreeIDs } from "@/session/requests/session-request-tree"
 import { notifySessionTabsRemoved } from "./session-events"
 import { removeProjectSessions } from "./delete-project-sessions"
@@ -519,6 +521,14 @@ export function SidebarChatPicker() {
 
     const row = () => rowsByKey().get(key) ?? initial
     const tab = { type: "session" as const, server: initial.item.server, sessionId: initial.item.session.id }
+
+    const activity = useSessionTabAvatarState(
+      () => tab.server,
+      () => tab.sessionId,
+      () => true,
+      () => row().item.session,
+    )
+
     const groupSelected = () => selected("session", key) && (selection()?.keys.length ?? 0) > 1
 
     return (
@@ -549,9 +559,9 @@ export function SidebarChatPicker() {
           server={tab.server}
           session={row().item.session}
           preparing={false}
-          unread={false}
-          attention={false}
-          loading={false}
+          unread={activity.unread()}
+          attention={activity.attention()}
+          loading={activity.loading()}
           hideAvatar
           hideClose
           active={active(row())}
@@ -638,6 +648,19 @@ export function SidebarChatPicker() {
                       >
                         <Icon name="folder" class="shrink-0" />
                         <span class="min-w-0 flex-1 truncate">{project.label}</span>
+                        <Show
+                          when={projectBusy(
+                            project.ctx,
+                            (session) =>
+                              !isSessionDirectory(session.location.directory) &&
+                              projectKey(
+                                project.server,
+                                project.ctx.projects.forSession(session)?.worktree ?? session.location.directory,
+                              ) === project.key,
+                          )}
+                        >
+                          <RunningDot />
+                        </Show>
                         <Icon
                           name={state().expandedProjects.includes(project.key) ? "chevron-down" : "chevron-right"}
                           class="shrink-0 text-v2-icon-icon-muted"
