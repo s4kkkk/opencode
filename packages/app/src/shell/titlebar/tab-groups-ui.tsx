@@ -1237,7 +1237,7 @@ export function VerticalTabGroupsControls() {
     <div class="mt-3 flex min-h-0 w-full flex-1 flex-col">
       <SidebarChatPicker />
       <footer class="shrink-0 px-3 py-2 text-[10px] leading-4 text-v2-text-text-faint/60" title={commit || undefined}>
-        {language.t("sidebar.browser.basedOn", { version: "v2.4.6" })}
+        {language.t("sidebar.browser.basedOn", { version: "v2.5.0" })}
         <Show when={commit}>
           {(hash) => (
             <>
