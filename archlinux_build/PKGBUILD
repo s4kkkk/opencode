@@ -1,14 +1,14 @@
 # Maintainer: s4kkkk
 # Local-only recipe: build the adjacent checkout, including uncommitted changes.
 pkgname=yafo-desktop
-pkgver=2.4.6
+pkgver=2.5.0
 pkgrel=2
-_opencodever=2.4.6
+_opencodever=2.5.0
 pkgdesc='YAFO desktop GUI for the system OpenCode harness'
 arch=('x86_64')
 url='https://github.com/s4kkkk/opencode'
 license=('MIT')
-depends=('electron44' 'gcc-libs' 'glibc' "opencode=$_opencodever" 'sh')
+depends=('electron44' 'gcc-libs' 'glibc' "opencode>=$_opencodever" 'sh')
 makedepends=('bun' 'git' 'nodejs' 'rsync')
 conflicts=('opencode-desktop-custom')
 replaces=('opencode-desktop-custom')

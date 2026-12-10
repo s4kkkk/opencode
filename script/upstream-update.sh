@@ -56,8 +56,15 @@ git restore --source="$base" --staged --worktree -- "${paths[@]}"
 git diff --quiet "$base" -- "${paths[@]}" || fail 'Protected working-tree paths differ from main.'
 git diff --cached --quiet "$base" -- "${paths[@]}" || fail 'Protected index paths differ from main.'
 
+# The GUI stays pinned, except for the label naming the updated harness.
+footer=packages/app/src/shell/titlebar/tab-groups-ui.tsx
+sed -i "/sidebar\\.browser\\.basedOn/s/version: \"v[^\"]*\"/version: \"v$version\"/" "$footer"
+grep -Fq "\"sidebar.browser.basedOn\", { version: \"v$version\" }" "$footer" ||
+  fail 'Could not update the upstream version in the GUI footer.'
+git add -- "$footer"
+
 printf '\nPrepared %s using upstream v%s.\n' "$branch" "$version"
-printf '%s\n' 'Protected paths match the original main snapshot.'
+printf '%s\n' 'Protected paths match the original main snapshot except for the updated GUI version label.'
 if [[ -n $(git diff --name-only --diff-filter=U) ]]; then
   printf '%s\n' 'Unresolved conflicts remain outside protected paths:'
   git diff --name-only --diff-filter=U

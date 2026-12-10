@@ -1,5 +1,6 @@
 # Paths relative to the repository root, one literal path per line.
 # These trees are restored exactly from main before the harness update.
+# The GUI footer version label is then updated to the selected release.
 # Shared APIs, schemas, locale utilities, TUI packages, root package.json and
 # bun.lock are intentionally merged and need compatibility review.
 
