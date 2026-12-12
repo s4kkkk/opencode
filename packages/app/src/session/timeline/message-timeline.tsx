@@ -1,3 +1,4 @@
+import { createRegenerateFailed } from "./regenerate-failed"
 import { createEffect, createMemo, createSignal, onCleanup, Show, type Accessor, type JSX } from "solid-js"
 import { Predicate } from "effect"
 import { abort } from "@opencode/util/abort"
@@ -174,6 +175,24 @@ function MessageTimelineView(
   const parentTitle = props.data.parentTitle
   const childTitle = props.data.childTitle
   const projection = props.data.projection
+
+  const regeneration = createRegenerateFailed({
+    sessionID,
+    eligible: (messageID, admissionID) => {
+      const id = sessionID()
+
+      return (
+        !!id &&
+        (admissionID ? data.session.status(id) !== "running" : sessionStatus().type === "idle") &&
+        !props.session.data.info()?.revert &&
+        !data.session.pending.list(id).some((item) => item.id !== admissionID) &&
+        projection.rows().findLast((row) => Predicate.isTagged(row, "UserMessage") && row.userMessageID !== admissionID)
+          ?.userMessageID === messageID &&
+        (!!admissionID || projection.rows().some((row) => Predicate.isTagged(row, "Error") && row.userMessageID === messageID))
+      )
+    },
+  })
+
   const sessionDirectory = createMemo(() => props.session.data.info()?.location.directory ?? sdk().directory)
 
   const project = createMemo(() => {
@@ -601,7 +620,21 @@ function MessageTimelineView(
       renderRow={(row, onSizeChange) => (
         <Show
           when={Predicate.isTagged(row(), "Activity")}
-          fallback={<rowRenderer.Row row={row} onSizeChange={onSizeChange} />}
+          fallback={
+            <>
+              <rowRenderer.Row row={row} onSizeChange={onSizeChange} />
+              <Show when={Predicate.isTagged(row(), "Error") && regeneration.available(row().userMessageID)}>
+                <div
+                  class={`w-full pt-2 ${turnPadding()}`}
+                  classList={{ "md:max-w-session md:mx-auto": props.centered }}
+                >
+                  <Button size="small" variant="ghost" onClick={() => regeneration.send(row().userMessageID)}>
+                    {language.t("session.failed.regenerate")}
+                  </Button>
+                </div>
+              </Show>
+            </>
+          }
         >
           {(_) => {
             // This row sits above input still waiting for delivery. Until live status first shows, it takes no room,

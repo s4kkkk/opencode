@@ -604,6 +604,9 @@ export const dict = {
     "Обнаружение повторяющихся вызовов инструментов с одинаковыми входными данными",
 
   "session.delete.failed.title": "Не удалось удалить сессию",
+  "session.failed.regenerateObsolete": "История чата изменилась. Перегенерация отменена.",
+  "session.failed.regenerate": "Перегенерировать",
+  "session.failed.regenerateFailed": "Не удалось перегенерировать ответ",
   "session.delete.title": "Удалить сессию",
   "session.delete.confirm": 'Удалить сессию "{{name}}"?',
   "session.delete.button": "Удалить сессию",

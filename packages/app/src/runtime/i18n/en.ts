@@ -1695,6 +1695,9 @@ export const dict = {
   "session.copy.projectID": "Project ID",
 
   "session.delete.failed.title": "Failed to delete session",
+  "session.failed.regenerateObsolete": "The conversation changed. Regeneration was cancelled.",
+  "session.failed.regenerate": "Regenerate",
+  "session.failed.regenerateFailed": "Failed to regenerate response",
   "session.delete.title": "Delete session",
   "session.delete.confirm": 'Delete session "{{name}}"?',
   "session.delete.button": "Delete session",
